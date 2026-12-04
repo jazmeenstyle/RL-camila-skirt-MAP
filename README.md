@@ -1,6 +1,6 @@
 # Camila Skirt Knowledge Graph
 
-A concept demo by Jazmin Jackson. It shows how one product record, built on the LGPP metadata application profile, serves a luxury fashion house's internal teams (Fashion house view) and outside readers of a Digital Product Passport (Passport view).
+A concept demo. It shows how one product record, built on the LGPP metadata application profile, serves a luxury fashion house's internal teams (Fashion house view) and outside readers of a Digital Product Passport (Passport view).
 
 - **Fashion house view:** Design, the Product Manager, the Fabric Lead, Sustainability and Marketing each ask questions only a connected record can answer: who made a call and when, what it cost, which supplier to call, and what is at risk. The knowledge graph lights up the facts behind each answer, and clicking any box explains what it is and why it matters.
 - **Passport view:** a public view for anyone who scans the QR code, and a restricted view for regulators, both drawn from the same record. The public view includes a ZIP code search that opens the Ralph Lauren store locator, so an owner can book an appointment to return the skirt.
