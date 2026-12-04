@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camila Skirt Knowledge Graph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Lexend+Exa:wght@300;400&family=Lexend:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an internal product-data tool, shown to colleagues
+   IDEA the garment's hang tag turned into a live record: one style, every team's facts tied to it
+   PICTURE the knowledge graph itself, large, lighting the path that answers each question
+   COLOUR palette 1087212 with ultramarine: white ground, near-black ink, ultramarine #120a8f bands and accents, orange #ef7215 (deepened to #c25a0c on white), brown #883001 and green #224400 as team colors, red #d80300 only for problems
+   TYPE Libre Caslon Text headings (classic, sturdy serif) + Lexend Exa paragraphs (wide, airy sans) + Lexend for controls, labels and the graph
+   LAYOUT question and answer on top, tidy four-column graph full width, the record and its JSON-LD below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14131f);--ink:light-dark(#1f1d2b,#eeedf5);--quiet:light-dark(#55536a,#b9b7cc);--line:light-dark(#d6d4e6,#34324a);--panel:light-dark(#f3f2fa,#1e1c2e);--navy:light-dark(#120a8f,#0d0866);--red:light-dark(#d80300,#ff8a80);--prod:light-dark(#1f1d2b,#e8e6f0);--sup:light-dark(#883001,#d9895a);--sus:light-dark(#224400,#8fc46a);--mkt:light-dark(#120a8f,#a5a0ff);--cons:light-dark(#1f1d2b,#e8e6f0);--ins:light-dark(#c25a0c,#ff9a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;letter-spacing:0;line-height:1.1;margin:0}
+p,.verdict,.prow div,.pfoot,.hidden-list li{font-family:"Lexend Exa",Lexend,system-ui,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.7}
+.verdict b{font-family:Lexend,system-ui,sans-serif;font-weight:600}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--prod);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#1a0867;color:#fff;padding:14px max(5vw,16px)}
+.top .wrap{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;align-items:baseline}
+.top b{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:19px}
+.top span{font-size:13px;color:#dcdaff}
+.head{padding-bottom:12px}
+.head h1{font-size:clamp(32px,4.4vw,48px);text-align:left}
+.head p{max-width:68ch;color:var(--quiet);margin:12px 0 0}
+.roles{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.role{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;display:flex;align-items:center;gap:8px}
+.role i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.role[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.q{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;text-align:left}
+.q[aria-pressed=true]{border-color:var(--prod);box-shadow:inset 0 0 0 1px var(--prod)}
+.views{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:4px;gap:4px;margin-top:22px;background:var(--panel)}
+.view{min-height:44px;padding:8px 16px;border-radius:7px;border:0;background:transparent;cursor:pointer;font-weight:500}
+.view[aria-pressed=true]{background:#120a8f;color:#fff}
+.pgrid{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px;align-items:start}
+.auds{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.phone{border:1px solid var(--line);border-radius:28px;overflow:hidden;background:var(--bg);box-shadow:0 1px 0 var(--line)}
+.phone .ph{background:#1a0867;color:#fff;padding:22px 22px 18px}
+.phone .ph small{display:block;font-size:13px;color:#dcdaff}
+.phone .ph b{display:block;font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:24px;line-height:1.2;margin-top:6px}
+.pimg{position:relative;height:300px;background:var(--panel);border-bottom:1px solid var(--line)}
+.pimg svg,.pimg img{position:absolute;inset:0;width:100%;height:100%}
+.pimg img{object-fit:contain;background:var(--panel)}
+.pimg figcaption{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--quiet);background:var(--bg);padding:2px 8px;border-radius:6px}
+.prow{padding:12px 22px;border-bottom:1px solid var(--line)}
+.prow span{display:block;font-size:13px;color:var(--quiet)}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px}
+.tbf{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--quiet)}
+.tbf input,.tbf select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.tbf input{width:7.5em}
+.tb small{flex-basis:100%;font-size:12px;color:var(--quiet);line-height:1.5}
+.prow.warn{background:color-mix(in srgb,var(--red) 8%,var(--bg))}
+.prow.warn span,.prow.warn div{color:var(--red)}
+.pfoot{padding:14px 22px;font-size:13px;color:var(--quiet)}
+.scroll{overflow-x:auto}
+.cov{width:100%;min-width:560px;border-collapse:collapse;font-size:14px}
+.cov th,.cov td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cov th{font-weight:600;font-size:13px;color:var(--quiet)}
+.cov td.y,.cov th.c{text-align:center}
+.cov .cur{background:var(--panel)}
+.cov code{font-size:13px;color:var(--prod)}
+.hidden-list{columns:2;column-gap:24px;margin:8px 0 0;padding-left:18px}
+.hidden-list li{break-inside:avoid;margin-bottom:6px}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}.hidden-list{columns:1}}
+.ovgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:8px}
+.ovcard{background:var(--panel);border-radius:12px;padding:20px 22px}
+.ovcard h3{font-size:22px;margin-bottom:6px}
+.ovcard p{margin:0 0 12px;color:var(--ink)}
+.go{min-height:44px;padding:8px 16px;border-radius:8px;border:0;background:#120a8f;color:#fff;cursor:pointer;font-weight:500}
+.ov h2{font-size:clamp(24px,2.6vw,30px);margin:36px 0 6px}
+.ov>p,.ov .lead{max-width:72ch}
+.std{width:100%;min-width:680px;border-collapse:collapse;font-size:14px;margin-top:10px}
+.std th,.std td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.std th{font-size:13px;color:var(--quiet);font-weight:600}
+.std code{font-size:13px;color:var(--prod)}
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;margin:10px 0 0;padding:0;list-style:none}
+.walk{counter-reset:w;list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;max-width:78ch}
+.walk li{counter-increment:w;position:relative;padding:14px 16px 14px 58px;background:var(--panel);border-radius:10px}
+.walk li::before{content:counter(w);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:600}
+.walk b{display:block;margin-bottom:2px}
+.keyhead{font-size:19px;margin:24px 0 4px}
+.keys li{display:flex;gap:10px;align-items:baseline}
+.keys i{margin-top:6px}
+.keys i{flex:none;width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block}
+.keys i.dash{background:none;border:2px dashed var(--quiet)}
+.fields .pl{color:var(--quiet);font-size:13px}
+@media(max-width:760px){.ovgrid,.keys{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top"><div class="wrap"><b>Apparel product knowledge graph</b><span>Concept demo by Jazmin Jackson · not a Ralph Lauren system · illustrative data noted in the footer</span></div></header>
+<section class="band head"><div class="wrap">
+<h1>One product, every team's facts connected</h1>
+<p id="intro"></p>
+<div class="views" role="group" aria-label="Choose a view"><button class="view" id="view-overview" aria-pressed="true">Overview</button><button class="view" id="view-house" aria-pressed="false">Fashion house view: internal</button><button class="view" id="view-passport" aria-pressed="false">Passport view: outside readers</button></div>
+<div id="housectl"><div class="roles" id="roles" role="group" aria-label="Choose a team"></div>
+<div class="qs" id="qs" role="group" aria-label="Questions"></div></div>
+</div></section>
+
+<style>
+.ans{padding-top:0;padding-bottom:16px}
+.ansgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--panel);border-radius:12px;padding:18px 20px}
+.card h2{font-size:22px;margin-top:2px}
+.kicker{font-size:13px;color:var(--quiet)}
+.verdict{margin-top:12px;padding:12px 14px;background:var(--bg);border-left:4px solid var(--sus)}
+.verdict.bad{border-left-color:var(--red)}
+.verdict b{display:block;margin-bottom:2px}
+.triples{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.triples li{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+.triples code,.fields code{font-size:13px;color:var(--prod);overflow-wrap:anywhere}
+.triples .miss{border-color:var(--red);color:var(--red)}
+.graphbox{border:1px solid var(--line);border-radius:12px;overflow-x:auto;background:var(--bg)}
+.fig{position:relative;min-width:1100px;height:clamp(560px,48vw,640px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.node{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;color:var(--quiet);min-width:1100px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)}
+.rec{padding-top:16px}
+.recgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.fields{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}
+.fields td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.fields td:first-child{width:46%;padding-right:10px}
+.fields td+td{overflow-wrap:break-word;min-width:0}
+.fields a.ext{font-weight:500}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;overflow-x:auto;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+pre a.ext{font-weight:500}
+.copy{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;margin-top:10px}
+@media(max-width:860px){.ansgrid,.recgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band ov" id="overview" style="padding-top:8px"><div class="wrap ov">
+<div class="ovgrid">
+<div class="ovcard"><h3>Fashion house view</h3><p>For the people who design, develop, source, certify and market the skirt. Pick a team and a question; the knowledge graph lights up the facts that answer it, and any box opens its full record.</p><button class="go" id="go-house">Open the Fashion house view</button></div>
+<div class="ovcard"><h3>Passport view</h3><p>For everyone outside the house. One QR code on the care label opens one Digital Product Passport: a public view for anyone who scans it, and a restricted view for regulators.</p><button class="go" id="go-passport">Open the Passport view</button></div>
+</div>
+<h2>The record behind both views</h2>
+<p class="lead">Both views read one product record built on the LGPP metadata application profile: 77 properties that say which facts a luxury garment record must carry, what each means and in what format. Rather than inventing new terms, the profile borrows them from established standards.</p>
+<div class="scroll"><table class="std"><thead><tr><th>Standard</th><th>Prefix</th><th>What it records for this skirt</th></tr></thead><tbody>
+<tr><td>DCMI Metadata Terms</td><td><code>dcterms:</code></td><td>Style number, style name, dates</td></tr>
+<tr><td>schema.org</td><td><code>schema:</code></td><td>Label (brand line), color name, variants, beads and sequins, in-store availability, the Instagram post, the runway collection and a press review</td></tr>
+<tr><td>GS1 Web Vocabulary</td><td><code>gs1:</code></td><td>GTIN barcode, fiber content, size, country of origin, factories, certificates, passport link, color code</td></tr>
+<tr><td>Pantone Fashion, Home + Interiors</td><td>via <code>gs1:colourCode</code></td><td>The exact production color, as a Pantone TCX code</td></tr>
+<tr><td>W3C PROV-O</td><td><code>prov:</code></td><td>Three kinds of history. Development documents (sketch sheet, tech pack, bill of materials, pattern and more) and the department responsible for each, with <code>prov:wasAttributedTo</code>. Each production step, what it used and produced, who did the work and when, with <code>prov:wasAssociatedWith</code>. Every review and date change at a supplier, with the employee who made the call and when, and the earlier version kept with <code>prov:wasRevisionOf</code>. And chain of custody, from creation to sale, with <code>prov:generatedAtTime</code> and <code>prov:wasInvalidatedBy</code></td></tr>
+<tr><td>Costume Core</td><td><code>cc:</code></td><td>Technique (beading, embroidery) and closure (zipper, hooks and eyes), as controlled terms</td></tr>
+<tr><td>Wikidata</td><td><code>wdt:</code></td><td>The aesthetic (Art Deco), the work that inspired the design (the Niagara Mohawk Building) and a craft’s country of origin and broader category (Aari embroidery: India; embroidery of India)</td></tr>
+<tr><td>Local terms</td><td><code>lux:</code></td><td>What no standard covers yet: sustainability claims and their evidence, care, supplier tier, house craft names, recycled content, factory liabilities</td></tr>
+</tbody></table></div>
+<h2>How to read the Fashion house view</h2>
+<p class="lead">Work down the page from top to bottom, and left to right within each row.</p>
+<ol class="walk">
+<li><b>Pick a team.</b> The first row of buttons is the teams: Design, Product Manager, Fabric Lead, Sustainability and Marketing. Each team has its own questions.</li>
+<li><b>Click each question.</b> The second row of buttons is that team’s questions. Try every one: each question draws a different part of the record.</li>
+<li><b>Read the answer, then the facts behind it.</b> The answer box on the left answers the question. The <i>Facts the graph followed</i> box on its right lists the facts behind that answer, one per line. Each line is a short sentence: a thing, how it connects, and what it connects to.</li>
+<li><b>Look at the knowledge graph below.</b> The same facts are drawn as boxes joined by arrows. The graph changes with the team you pick: Design sees inspiration and documents, the Product Manager sees suppliers, dates and costs, Marketing sees posts and press. Each team’s graph looks different because each team needs different facts.</li>
+<li><b>Click any box in the graph.</b> The answer box switches to <i>What this is</i>, which explains what that box is and why it matters. Check it whenever a label is unfamiliar, such as “Ex-mill” or “Shade band.” <i>Back to the question</i> returns you to the answer.</li>
+<li><b>Read the two boxes at the bottom.</b> The left box is the full record for the box you clicked: every field it holds and its value, such as dates, IDs and who made a decision. The right box shows that same record in the formats a computer system reads (Turtle, JSON-LD and PROV-N), ready to copy into a database. You don’t need to read the code: it shows that the record can move between systems unchanged.</li>
+</ol>
+<h3 class="keyhead">Two marks to know</h3>
+<ul class="keys">
+<li><i style="--c:var(--red)"></i><span><b>Red: needs attention.</b> The facts don’t line up, such as a claim with no certificate behind it or a dye lot that was rejected. It isn’t a technical error; it’s the record flagging something a person should look at.</span></li>
+<li><i class="dash"></i><span><b>Dashed box or arrow:</b> an optional field left blank, or something missing from the record.</span></li>
+</ul>
+<h2>What information stays with internal teams</h2>
+<p class="lead">The passport shows a subset of the record. These never leave the fashion house, for any external reader:</p>
+<ul class="hidden-list" id="hidden"></ul>
+</div></section>
+<section class="band how" id="ideas"><div class="wrap">
+<h2>What makes the connections work</h2>
+<p class="idea">Every fashion house team already keeps its own records: Design has the sketch, Manufacturing &amp; Sourcing has the tech pack and the supplier updates, Marketing has the social media assets and the press coverage. In this knowledge graph demo, each product, material, supplier, document and decision gets one permanent ID. Then every fact is written as a short sentence that points from one ID to another, such as “skirt → made of → polyamide tulle.” Every team uses the same agreed list of fact types, borrowed from public standards, so a fact entered once by one team can be found by every other team.</p>
+<p class="idea">That shared language lets one question cross departments. Say Marketing wants to call the skirt “OEKO-TEX certified” on its product page. OEKO-TEX is an independent label: a lab tests a material for harmful chemicals and issues a certificate if it passes. The graph checks Sourcing’s records and finds that only the tulle has that certificate; the beads and sequins were never tested. So Marketing writes “made with OEKO-TEX certified tulle” instead, and the fashion house never publishes a claim it can’t prove.</p>
+</div></section>
+<div id="house" hidden><section class="band ans"><div class="wrap ansgrid" id="answer" aria-live="polite"></div></section>
+<section class="band" style="padding-block:0"><div class="wrap">
+<div class="graphbox">
+<div class="fig" id="fig"><svg id="svg" role="img" aria-label="Knowledge graph of one skirt style and its linked facts"></svg></div>
+<div class="legend" id="legend"></div>
+</div>
+</div></section>
+<section class="band rec"><div class="wrap recgrid" id="record"></div></section></div>
+<section class="band" id="passport" hidden style="padding-top:8px"><div class="wrap pgrid">
+<div><div class="auds" id="auds" role="group" aria-label="Choose a reader"></div><div class="phone" id="phone"></div></div>
+<div id="pside"></div>
+</div></section>
+
+<style>
+.how{background:#1a0867;color:#f3f2ff}
+.how h2{font-size:clamp(26px,3vw,34px);color:#fff;text-align:left}
+.idea{max-width:72ch;margin:16px 0 0;color:#e6e4ff;font-size:17px}
+.steps h3{font-size:19px;color:#fff;margin-bottom:6px}
+.steps p{margin:0;color:#dcdaff;font-size:15px}
+.steps code{color:#ffc79a;font-size:13px}
+@media(max-width:700px){.steps{grid-template-columns:minmax(0,1fr)}}
+.foot{font-size:13px;color:var(--quiet)}
+.foot p{margin:0;max-width:80ch}
+</style>
+
+<footer class="band foot"><div class="wrap"><p>Concept and data model developed by Jazmin Jackson for INFO 662, Drexel University. Style name, number, brand, materials, care, origin and in-store availability come from Ralph Lauren's public website product page; the Instagram reel, the Who What Wear review, the Aari embroidery sources and the dye house’s public Open Supply Hub data are real; the dye house’s role in making this skirt, its lab dips, shade bands, review dates and employee IDs are illustrative; the review and its runway photo are linked, not copied. GTINs, the Art Deco aesthetic design inspiration, the Niagara Mohawk Building design inspiration, the Pantone code, facilities, certificates, test results, production dates, factory and employee details, development documents, suppliers, liabilities, the NFC tag and the proposed copy are illustrative samples, not Ralph Lauren data. Not affiliated with or endorsed by Ralph Lauren Corporation.</p></div></footer>
+
+<script>
+{
+const COLORS={des:'var(--ins)',pm:'var(--prod)',fab:'var(--sup)',ins:'var(--ins)',prod:'var(--prod)',sup:'var(--sup)',sus:'var(--sus)',mkt:'var(--mkt)',cons:'var(--cons)'};
+const LEG={
+ main:{ins:'Design',prod:'Product and passport',sup:'Materials and makers',sus:'Certificates and tests',mkt:'Marketing and press'},
+ dev:{mkt:'Departments (prov:Organization)',ins:'Documents, labeled with the owner’s role',sus:'Fabric testing documents'},
+ make:{sup:'Materials and factories',ins:'Documents',mkt:'Steps (prov:Activity)',prod:'Skirt states (prov:Entity)',sus:'Our employees (prov:Person)'},
+ dye:{sup:'Mill and dye house (prov:Organization)',ins:'Submissions, dates and liabilities (prov:Entity)',mkt:'Steps and reviews (prov:Activity)',sus:'Our employees and their lab (prov:Agent)'},
+ custody:{prod:'Skirt states (prov:Entity)',mkt:'Steps (prov:Activity)',sus:'People and organizations (prov:Agent)'},
+ trace:{sup:'Suppliers and materials',prod:'Skirt states'}
+};
+const LANES={dye:['Our tulle suppliers: the mill, then the dye house','Work done at the mill and the dye house','What they sent, and our records','Reviews and decisions at Ralph Lauren','Who made the call'],make:['Materials and documents used','Production steps','What each step produced','Who did the work'],custody:['Skirt states','Custody steps','Who handled it'],trace:['Raw-material suppliers','Materials','Skirt states']};
+const GW={main:1100,dev:1240,make:1200,custody:1100,dye:1400,trace:1100};
+const today=new Date();today.setHours(0,0,0,0);
+const expiry=new Date(2027,1,15);
+const days=Math.round((expiry-today)/864e5);
+const PL={'dcterms:identifier':'Style number','dcterms:title':'Style name','dcterms:source':'Data source','schema:brand':'Label','schema:category':'Category','gs1:seasonName':'Season','gs1:seasonCalendarYear':'Season year','wdt:P135':'Aesthetic','prov:wasInfluencedBy':'Inspired by','prov:wasDerivedFrom':'Derived from','schema:subjectOf':'Featured in','cc:hasTechnique':'Technique','cc:closure':'Closure','gs1:gtin':'GTIN barcode','schema:isVariantOf':'Style','schema:color':'Color name','gs1:colourCodeValue':'Color code','gs1:colourCodeList':'Color system','gs1:size':'Size','gs1:countryOfOrigin':'Country of origin','schema:availability':'Where it is sold','gs1:textileMaterial':'Fabric content','schema:material':'Trim or embellishment','gs1:manufacturingPlant':'Factory or supplier','gs1:dpp':'Passport link','prov:wasAttributedTo':'Owner (department)','prov:qualifiedAttribution':'Owner, with role','prov:actedOnBehalfOf':'Works for','lux:careInstructions':'Care','gs1:consumerRecyclingInstructions':'Recycling instructions','gs1:textileMaterialDescription':'Fiber','gs1:textileMaterialPercentage':'Fiber percentage','lux:recycledContentPercentage':'Recycled content','gs1:certification':'Certificate','gs1:globalLocationNumber':'Facility ID (GLN)','lux:supplyChainTier':'Supplier tier','lux:craftTechnique':'House technique name','gs1:certificationStandard':'Standard','gs1:certificationAgency':'Standard owner','lux:certificationBody':'Certifying body','gs1:certificationIdentification':'Certificate number','gs1:certificationSubject':'What it covers','gs1:certificationEndDate':'Expiry date','lux:sustainabilityClaim':'Claim','lux:claimEvidence':'Evidence','schema:url':'Link','schema:author':'Posted by','dcterms:date':'Date','schema:keywords':'Keyword or hashtag','schema:isPartOf':'Collection','schema:itemReviewed':'Reviewed collection','schema:publisher':'Publication','schema:mentions':'Shows or mentions','schema:image':'Image','schema:description':'Reception summary (house-written)','wdt:P495':'Country of origin','dcterms:spatial':'Associated region','skos:altLabel':'Also called','skos:broadMatch':'Broader term','schema:about':'About','@type':'Record type','URI':'Identifier','schema:sameAs':'Same as','skos:exactMatch':'Matching term','rdfs:label':'Name','prov:used':'Used','prov:generated':'Produced','prov:wasInformedBy':'Follows step','prov:wasAssociatedWith':'Done by','prov:qualifiedAssociation':'Done by, with role','prov:atLocation':'Where','prov:startedAtTime':'Started','prov:endedAtTime':'Finished','prov:wasGeneratedBy':'Created by step','prov:generatedAtTime':'Created at','prov:wasInvalidatedBy':'Ended by','prov:invalidatedAtTime':'Ended at','lux:liableParty':'Liable party','lux:liabilityAmount':'Amount','prov:wasRevisionOf':'Revision of','schema:identifier':'Employee or staff ID','rdfs:comment':'Decision or note'};
+const N={
+ // ---- main graph [column,row]
+ deco:{at:{main:[0,0]},d:'ins',type:'Aesthetic',label:'Art Deco',f:[['URI','https://www.wikidata.org/wiki/Q173782'],['skos:exactMatch','Getty AAT 300021426'],['definition (Wikidata)','Visual arts design style that first appeared in France in the 1920s']]},
+ niagara:{at:{main:[0,1]},d:'ins',type:'Inspired by',label:'Niagara Mohawk Bldg',f:[['URI','https://www.wikidata.org/wiki/Q14707102'],['schema:sameAs','https://en.wikipedia.org/wiki/Niagara_Mohawk_Building'],['what it is','Art Deco commercial building'],['where','Syracuse, New York'],['completed','1932']]},
+ archive:{at:{main:[0,2]},d:'ins',type:'Archive piece',label:'None on file',empty:true,f:[['prov:wasDerivedFrom','Left blank: optional, and this design does not reinterpret an archive piece']]},
+ beading:{at:{main:[0,3]},d:'ins',type:'Technique',label:'Beading',f:[['cc:hasTechnique','Beading'],['applied with','@glass'],['applied with','@bugle'],['applied with','@sequins']]},
+ embroid:{at:{main:[0,4]},d:'ins',type:'Technique',label:'Embroidery',f:[['cc:hasTechnique','Embroidery'],['lux:craftTechnique','@aariT'],['how','By hand']]},
+ aariT:{at:{main:[0,5]},d:'ins',type:'Craft technique',label:'Aari embroidery',f:[['@type','skos:Concept'],['rdfs:label','Aari embroidery'],['skos:broadMatch','https://www.wikidata.org/wiki/Q5370199'],['wdt:P495','https://www.wikidata.org/wiki/Q668'],['country','India'],['dcterms:spatial','Kutch, Gujarat'],['dcterms:spatial','Kashmir'],['tool','Aari hook, a fine hooked needle'],['stitch','Chain stitch'],['skos:altLabel','Ari work'],['skos:altLabel','Tambour embroidery (Western name)'],['dcterms:source','https://www.vam.ac.uk/articles/indian-embroidery'],['dcterms:source','https://handicrafts.gov.in/crafts/All_Crafts/Craft_Categories/Textile/Embroidery/Ari_Work/AriWebPage.html'],['wording to avoid','Hand-applied embellishments']]},
+ style:{at:{main:[1,1]},d:'prod',type:'Style 100108881',label:'Camila Maxiskirt',f:[['dcterms:identifier','100108881'],['dcterms:title','Camila Embellished Tulle Maxiskirt'],['schema:brand','Ralph Lauren Collection'],['schema:category','Apparel > Skirts'],['gs1:seasonName','Fall'],['gs1:seasonCalendarYear','2026'],['wdt:P135','@deco'],['prov:wasInfluencedBy','@niagara'],['prov:wasDerivedFrom','(blank)'],['prov:wasAttributedTo','@dDesign'],['cc:hasTechnique','@beading'],['cc:hasTechnique','@embroid'],['cc:closure','Zipper'],['cc:closure','Hooks and eyes'],['schema:subjectOf','@post'],['schema:isPartOf','@collection']]},
+ v1:{at:{main:[1,2]},d:'prod',type:'Trade item',label:'Dark Grey / 4',f:[['gs1:gtin','00012345679001'],['schema:isVariantOf','@style'],['schema:color','Dark Grey'],['gs1:colourCodeValue','19-XXXX TCX'],['gs1:colourCodeList','PANTONE'],['gs1:size','US 4'],['body length','47 in'],['gs1:countryOfOrigin','IT'],['schema:availability','In store only, by appointment'],['gs1:textileMaterial','@poly'],['schema:material','@glass'],['schema:material','@bugle'],['schema:material','@sequins'],['gs1:manufacturingPlant','@atelier'],['physical skirt record','@final'],['gs1:dpp','@dpp'],['dcterms:source','PLM system'],['dcterms:source','Supplier declaration']]},
+ dpp:{at:{main:[1,3]},d:'cons',type:'Passport',label:'Product passport',f:[['composition','100% polyamide, excluding decoration'],['embellishment','@glass'],['embellishment','@bugle'],['embellishment','@sequins'],['country of origin','Italy'],['lux:careInstructions','Dry clean'],['gs1:consumerRecyclingInstructions','Return to a boutique']]},
+ poly:{at:{main:[2,0],make:[0,.14],trace:[1,.06]},d:'sup',type:'Material',label:'Polyamide tulle',f:[['@type','prov:Entity'],['gs1:textileMaterialDescription','Polyamide'],['dcterms:source','https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-303'],['used for','Shell'],['used for','Lining'],['gs1:textileMaterialPercentage','100'],['percentage note','Excluding decoration'],['lux:recycledContentPercentage','0'],['gs1:manufacturingPlant','@mill'],['prov:wasGeneratedBy','@dyeLot2'],['gs1:certification','@oeko']]},
+ mill:{at:{main:[2,1],trace:[0,.06],dye:[0,0]},d:'sup',type:'Tier 2 mill',label:'Tulle Mill Fittizia',disp:'Tulle Mill Fittizia Pvt. Ltd.',f:[['@type','prov:Organization'],['rdfs:label','Tulle Mill Fittizia Pvt. Ltd.'],['location','Surat, Gujarat, India'],['parent company','Tulle Mill Fittizia Pvt. Ltd.'],['lux:supplyChainTier','Tier 2'],['process','Warp knitting of polyamide tulle'],['gs1:globalLocationNumber','0614141000043'],['workers','210'],['gender breakdown','41% women, 59% men'],['ZDHC MRSL conformance','89%'],['water use reporting','Worldly Facility Environmental Module'],['strategic or key supplier','Key'],['contact for updates','Sales manager'],['step done here','@knit'],['greige sent to','@dyehouse'],['gs1:certification','@blue']]},
+ glass:{at:{main:[2,2],make:[0,.45],trace:[1,.38]},d:'sup',type:'Embellishment',label:'Glass beads',f:[['@type','prov:Entity'],['schema:material','Glass beads'],['gs1:manufacturingPlant','@glassMk'],['test on file','None'],['note','Not a textile fiber, so the GS1 textile terms do not apply']]},
+ bugle:{at:{main:[2,3],make:[0,.6],trace:[1,.66]},d:'sup',type:'Embellishment',label:'Bugle beads',f:[['@type','prov:Entity'],['schema:material','Glass bugle beads'],['gs1:manufacturingPlant','@bugleMk'],['test on file','None'],['note','Not a textile fiber, so the GS1 textile terms do not apply']]},
+ sequins:{at:{main:[2,4],make:[0,.75],trace:[1,.94]},d:'sup',type:'Embellishment',label:'Sequins',f:[['@type','prov:Entity'],['schema:material','Sequins'],['gs1:manufacturingPlant','@seqMk'],['test on file','None'],['note','Not a textile fiber, so the GS1 textile terms do not apply']]},
+ atelier:{at:{main:[2,5],make:[3,.36]},d:'sup',type:'Tier 1 factory',label:'Atelier Fittizio',disp:'Atelier Fittizio S.r.l.',f:[['@type','prov:Organization'],['rdfs:label','Atelier Fittizio S.r.l.'],['location','Lombardy, Italy'],['parent company','Atelier Fittizio S.r.l.'],['lux:supplyChainTier','Tier 1'],['product type','Women’s apparel'],['gs1:globalLocationNumber','0614141000036'],['workers','140'],['gender breakdown','68% women, 32% men'],['contact for updates','Production manager'],['step done here','@markerMk'],['step done here','@cut'],['step done here','@sew'],['sends panels to','@embUnit']]},
+ embUnit:{at:{make:[3,.54]},d:'sup',type:'Embroidery unit',label:'Ricamificio Fittizio',disp:'Ricamificio Fittizio S.r.l.',f:[['@type','prov:Organization'],['rdfs:label','Ricamificio Fittizio S.r.l.'],['location','Lombardy, Italy'],['parent company','Atelier Fittizio S.r.l.'],['lux:supplyChainTier','Tier 1 value-adding processing unit'],['process','Hand embroidery'],['lux:craftTechnique','@aariT'],['workers','35'],['gender breakdown','80% women, 20% men'],['contact for updates','Embroidery studio manager'],['step done here','@aari']]},
+ oeko:{at:{main:[3,0]},d:'sus',type:'Fabric certificate',label:'OEKO-TEX STD 100',f:[['gs1:certificationStandard','OEKO-TEX STANDARD 100'],['gs1:certificationAgency','OEKO-TEX Association'],['lux:certificationBody','Accredited testing institute'],['gs1:certificationIdentification','OTS-1123'],['gs1:certificationSubject','Polyamide tulle, as sold by the mill'],['not covered','The finished skirt'],['gs1:certificationEndDate','2027-02-15']]},
+ blue:{at:{main:[3,1]},d:'sus',type:'Facility certificate',label:'bluesign partner',f:[['gs1:certificationStandard','bluesign SYSTEM PARTNER'],['gs1:certificationAgency','bluesign technologies ag'],['gs1:certificationIdentification','BSP-0417'],['gs1:certificationSubject','The mill’s chemical inputs and processes']]},
+ test:{at:{main:[3,3]},d:'sus',type:'Lab test',label:'None on file',empty:true,bad:true,f:[['needed for','@glass'],['needed for','@bugle'],['needed for','@sequins'],['tested against','House restricted substances list'],['typical check','Lead'],['typical check','Cadmium'],['typical check','Phthalates (plastic sequins)']]},
+ post:{at:{main:[4,0],dev:[6,1]},d:'mkt',type:'Instagram reel',label:'@ralphlauren, Nov 6',f:[['@type','schema:SocialMediaPosting'],['prov:wasAttributedTo','@dCS'],['prov:qualifiedAttribution','@dCS, role: Digital Creative Designer'],['schema:url','https://www.instagram.com/p/DfahGvhtQni/'],['schema:author','@ralphlauren'],['dcterms:date','2026-11-06'],['schema:keywords','#RLHoliday'],['schema:keywords','#RLCollection'],['schema:about','@style']]},
+ collection:{at:{main:[4,1]},d:'mkt',type:'Runway collection',label:'Fall 2026 show',f:[['@type','schema:Collection'],['rdfs:label','Ralph Lauren Fall 2026 womenswear'],['shown at','New York Fashion Week'],['venue','Jack Shainman Gallery, Tribeca'],['shown','February 2026']]},
+ review:{at:{main:[4,2]},d:'mkt',type:'Press review, Feb 12',label:'Who What Wear',f:[['@type','schema:CriticReview'],['headline','Yet Again, Ralph Lauren Shows Us How to Reinvent Timeless Style'],['schema:url','https://www.whowhatwear.com/fashion/runway/ralph-lauren-new-york-fashion-week-fall-winter-2026','Read the review'],['schema:publisher','Who What Wear'],['schema:author','Kristen Nichols'],['dcterms:date','2026-02-12'],['schema:itemReviewed','@collection'],['schema:mentions','@style'],['how it appears','In a runway look photo; not named in the text'],['schema:image','https://cdn.mos.cms.futurecdn.net/yfQePdPpGuiXFe7ENZ569G-1024-80.jpg.webp','See the runway photo'],['schema:description','Positive: rustic but polished, timeless style (house summary)']]},
+ claim:{at:{main:[4,4]},d:'mkt',type:'Proposed copy',label:'“OEKO-TEX certified”',bad:true,f:[['lux:sustainabilityClaim','OEKO-TEX certified skirt'],['lux:claimEvidence','@oeko'],['lux:claimEvidence','@test'],['gap','The certificate covers the tulle only'],['schema:about','@style']]},
+ // ---- development documents [column,row]; department boxes sit on row 0
+ dDesign:{disp:'Design department',at:{dev:[0,0]},dept:1,d:'mkt',type:'Department',label:'Design',f:[['@type','prov:Organization'],['prov:actedOnBehalfOf','Ralph Lauren Corporation'],['role in this graph','Designer']]},
+ dMP:{disp:'Merchandising & Planning department',at:{dev:[1,0]},dept:1,d:'mkt',type:'Department',label:'Merchandising & Planning',f:[['@type','prov:Organization'],['prov:actedOnBehalfOf','Ralph Lauren Corporation'],['role in this graph','Product Planning Manager']]},
+ dMS:{disp:'Manufacturing & Sourcing department',at:{dev:[2,0]},span:[2,5],dept:1,d:'mkt',type:'Department',label:'Manufacturing & Sourcing',f:[['@type','prov:Organization'],['prov:actedOnBehalfOf','Ralph Lauren Corporation'],['role in this graph','Technical Designer'],['role in this graph','Patternmaker'],['role in this graph','Product Manager'],['role in this graph','Fabric Lead']]},
+ dCS:{disp:'Creative Services department',at:{dev:[6,0]},dept:1,d:'mkt',type:'Department',label:'Creative Services',f:[['@type','prov:Organization'],['prov:actedOnBehalfOf','Ralph Lauren Corporation'],['role in this graph','Digital Creative Designer']]},
+ sketch:{at:{dev:[0,1]},d:'ins',type:'Designer',label:'Sketch sheet',f:[['@type','prov:Entity'],['prov:wasAttributedTo','@dDesign'],['prov:qualifiedAttribution','@dDesign, role: Designer'],['prov:generatedAtTime','2025-11-10T10:00:00-05:00'],['shows','Front view'],['shows','Back view'],['shows','Beading placement']]},
+ costing:{at:{dev:[1,2]},d:'ins',type:'Product Planning Manager',label:'Costing sheet',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@bom'],['prov:wasAttributedTo','@dMP'],['prov:qualifiedAttribution','@dMP, role: Product Planning Manager'],['cost line','Fabric'],['cost line','Embellishments'],['cost line','Labor: cutting and sewing'],['cost line','Labor: Aari embroidery'],['status','Approved']]},
+ techpack:{at:{dev:[2,1]},d:'ins',type:'Technical Designer',label:'Tech pack',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@sketch'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Technical Designer'],['created in','PLM system (prov:SoftwareAgent)'],['includes','Measurement specs'],['includes','Grade rules'],['includes','Construction sketches']]},
+ callouts:{at:{dev:[2,2]},d:'ins',type:'Technical Designer',label:'Stitch callouts',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@techpack'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Technical Designer'],['stitch type','301 lockstitch'],['seam allowance','3/8 in'],['stitches per inch','12 SPI'],['reinforcement','Bar tack at the zipper base'],['assembly step 1','Join the lining panels'],['assembly step 2','Join the embroidered shell panels'],['assembly step 3','Set the zipper'],['assembly step 4','Attach the waistband']]},
+ pattern:{at:{dev:[3,1],make:[0,.28]},d:'ins',type:'Patternmaker',label:'Pattern',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@techpack'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Patternmaker'],['prov:generatedAtTime','2026-01-12T15:00:00-05:00'],['file format','CAD pattern file']]},
+ dircard:{at:{dev:[3,2]},d:'ins',type:'Patternmaker',label:'Direction card',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@pattern'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Patternmaker'],['piece','Shell front, cut 1 on fold'],['piece','Shell back, cut 2'],['piece','Lining front, cut 1 on fold'],['piece','Lining back, cut 2'],['piece','Waistband, cut 1']]},
+ bom:{at:{dev:[4,1]},d:'ins',type:'Product Manager',label:'Bill of materials',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@techpack'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Product Manager'],['created in','PLM system (prov:SoftwareAgent)'],['BOM line','@poly'],['BOM line','@glass'],['BOM line','@bugle'],['BOM line','@sequins'],['BOM line','Zipper'],['BOM line','Hooks and eyes']]},
+ inputCtl:{at:{dev:[4,2]},d:'ins',type:'Product Manager',label:'Input control form',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@bom'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Product Manager'],['material issued','@poly'],['material issued','@glass'],['material issued','@bugle'],['material issued','@sequins']]},
+ labdip:{at:{dev:[5,1]},d:'ins',type:'Fabric Lead',label:'Lab dip',f:[['@type','prov:Entity'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Fabric Lead'],['target color','PANTONE 19-XXXX TCX'],['status','Approved'],['prov:generatedAtTime','2026-02-20T11:00:00-05:00']]},
+ shade:{at:{dev:[5,2]},d:'ins',type:'Fabric Lead',label:'Bulk shade band',f:[['@type','prov:Entity'],['prov:wasDerivedFrom','@labdip'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Fabric Lead'],['dye lot','Lot 1'],['status','Within tolerance']]},
+ inspect:{at:{dev:[5,3],main:[3,4]},d:'sus',type:'Fabric Lead',label:'Fabric inspection log',f:[['@type','prov:Entity'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Fabric Lead'],['schema:about','@poly'],['method','4-point system'],['result','Passed']]},
+ labtest:{at:{dev:[5,4],main:[3,2]},d:'sus',type:'Fabric Lead',label:'Lab test log',f:[['@type','prov:Entity'],['prov:wasAttributedTo','@dMS'],['prov:qualifiedAttribution','@dMS, role: Fabric Lead'],['schema:about','@poly'],['test','Restricted substances'],['result','Passed'],['not tested','@glass'],['not tested','@bugle'],['not tested','@sequins']]},
+ marker:{at:{make:[2,.27]},d:'ins',type:'Factory document',label:'Cutting marker',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@markerMk'],['prov:wasDerivedFrom','@pattern'],['prov:generatedAtTime','2026-07-03T16:00:00+02:00'],['fabric width','54 in'],['marker efficiency','84%']]},
+ // ---- production and custody [lane,x]
+ greige:{at:{make:[0,0],dye:[2,0]},d:'sup',type:'Material from the mill',label:'Greige tulle',f:[['@type','prov:Entity'],['schema:material','Undyed polyamide tulle'],['quantity','1,200 yd'],['prov:wasGeneratedBy','@knit'],['gs1:manufacturingPlant','@mill'],['arrived at','@dyehouse'],['arrival date','2026-01-30']]},
+ knit:{at:{dye:[1,0]},d:'mkt',type:'Mill step',label:'Knitting, Jan 12–26',f:[['@type','prov:Activity'],['ordered by','@fabLead'],['purchase order','PO 4471'],['ordered on','2026-01-08'],['quantity ordered','1,200 yd'],['prov:generated','@greige'],['prov:wasAssociatedWith','@mill'],['prov:startedAtTime','2026-01-12T08:00:00+05:30'],['prov:endedAtTime','2026-01-26T18:00:00+05:30']]},
+ greigeQC:{at:{dye:[3,0]},d:'mkt',type:'Greige review',label:'Jan 30: passed',f:[['@type','prov:Activity'],['prov:used','@greige'],['prov:wasAssociatedWith','@fabLead'],['prov:qualifiedAssociation','@fabLead, role: Greige approver'],['report','@inspect'],['rdfs:comment','Passed a 4-point inspection on arrival at the dye house; cleared for dyeing'],['prov:startedAtTime','2026-01-30T10:00:00-05:00'],['prov:endedAtTime','2026-01-30T10:30:00-05:00']]},
+ closeout:{at:{dye:[3,.75]},d:'mkt',type:'Fabric close-out',label:'Apr 20: 200 yd left',f:[['@type','prov:Activity'],['prov:wasInformedBy','@chg'],['prov:generated','@liab2'],['prov:wasAssociatedWith','@pmgr'],['prov:qualifiedAssociation','@pmgr, role: Owner of fabric liabilities'],['rdfs:comment','200 yd of greige left at the mill after bulk dyeing'],['prov:startedAtTime','2026-04-20T09:00:00-04:00'],['prov:endedAtTime','2026-04-20T09:30:00-04:00']]},
+ liab2:{at:{dye:[2,.75]},d:'ins',type:'Factory liability',label:'Unused greige',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@closeout'],['lux:liableParty','Ralph Lauren Corporation'],['owed to','@mill'],['lux:liabilityAmount','USD 1,300'],['rdfs:comment','Greige knitted to our order and not used'],['effect on costing sheet','Charged to the style, so it lowers the skirt’s gross margin'],['way to cancel it','Use the 200 yd for next season’s reorder'],['prov:generatedAtTime','2026-04-20T09:30:00-04:00']]},
+ dyeLot2:{at:{make:[1,0],dye:[1,.875]},d:'mkt',type:'Dye house step',label:'Dyeing, lot 2',f:[['@type','prov:Activity'],['prov:used','@greige'],['color standard','@ld2'],['prov:generated','@poly'],['prov:generated','@sb2'],['prov:wasAssociatedWith','@dyehouse'],['rdfs:comment','Re-dye of lot 1, to the approved Dark Grey standard that matches the beads and sequins'],['prov:startedAtTime','2026-03-23T08:00:00+05:30'],['prov:endedAtTime','2026-03-25T18:00:00+05:30']]},
+ markerMk:{at:{make:[1,.18]},d:'mkt',type:'Step',label:'Marker making',f:[['@type','prov:Activity'],['prov:used','@pattern'],['prov:generated','@marker'],['prov:wasAssociatedWith','@atelier'],['software','CAD marker system (prov:SoftwareAgent)'],['prov:startedAtTime','2026-07-03T09:00:00+02:00'],['prov:endedAtTime','2026-07-03T16:00:00+02:00']]},
+ cut:{at:{make:[1,.36]},d:'mkt',type:'Step',label:'Cutting',f:[['@type','prov:Activity'],['prov:used','@poly'],['prov:used','@marker'],['prov:wasInformedBy','@markerMk'],['prov:generated','@cutp'],['prov:wasAssociatedWith','@atelier'],['prov:startedAtTime','2026-07-06T09:00:00+02:00'],['prov:endedAtTime','2026-07-06T12:00:00+02:00']]},
+ aari:{at:{make:[1,.54]},d:'mkt',type:'Step',label:'Aari embroidery',f:[['@type','prov:Activity'],['lux:craftTechnique','@aariT'],['prov:used','@cutp'],['prov:used','@glass'],['prov:used','@bugle'],['prov:used','@sequins'],['prov:wasInformedBy','@cut'],['prov:generated','@embellished'],['prov:wasAssociatedWith','@embUnit'],['prov:startedAtTime','2026-07-07T08:00:00+02:00'],['prov:endedAtTime','2026-07-09T17:00:00+02:00']]},
+ sew:{at:{make:[1,.72]},d:'mkt',type:'Step',label:'Sewing',f:[['@type','prov:Activity'],['prov:used','@embellished'],['prov:wasInformedBy','@aari'],['prov:generated','@assembled'],['prov:wasAssociatedWith','@atelier'],['prov:startedAtTime','2026-07-10T08:00:00+02:00'],['prov:endedAtTime','2026-07-10T12:00:00+02:00']]},
+ qc:{at:{make:[1,.9],custody:[1,0]},d:'mkt',type:'Step',label:'QC inspection',f:[['@type','prov:Activity'],['prov:used','@assembled'],['prov:wasInformedBy','@sew'],['prov:generated','@final'],['prov:wasAssociatedWith','@prodDev'],['prov:qualifiedAssociation','@prodDev, role: Final inspector'],['prov:atLocation','@atelier'],['rdfs:comment','Internal Ralph Lauren quality check, done on site at the atelier'],['prov:startedAtTime','2026-07-10T14:00:00+02:00'],['prov:endedAtTime','2026-07-10T17:00:00+02:00']]},
+ ship:{at:{custody:[1,.4]},d:'mkt',type:'Step',label:'Shipping',f:[['@type','prov:Activity'],['prov:used','@final'],['prov:wasInformedBy','@qc'],['prov:generated','@stock'],['prov:wasAssociatedWith','@carrier'],['prov:startedAtTime','2026-07-14T08:00:00+02:00'],['prov:endedAtTime','2026-07-18T10:00:00-04:00']]},
+ sale:{at:{custody:[1,.8]},d:'mkt',type:'Step',label:'Boutique sale',f:[['@type','prov:Activity'],['prov:wasInformedBy','@ship'],['prov:generated','@sold'],['prov:wasAssociatedWith','@boutique'],['prov:startedAtTime','2026-11-20T15:00:00-05:00']]},
+ cutp:{at:{make:[2,.45],trace:[2,.06]},d:'prod',type:'Skirt state',label:'Cut pieces',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@cut'],['prov:wasDerivedFrom','@poly'],['prov:generatedAtTime','2026-07-06T12:00:00+02:00']]},
+ embellished:{at:{make:[2,.63],trace:[2,.50]},d:'prod',type:'Skirt state',label:'Embellished panels',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@aari'],['prov:wasDerivedFrom','@cutp'],['prov:wasDerivedFrom','@glass'],['prov:wasDerivedFrom','@bugle'],['prov:wasDerivedFrom','@sequins'],['prov:generatedAtTime','2026-07-09T17:00:00+02:00']]},
+ assembled:{at:{make:[2,.81],trace:[2,.72]},d:'prod',type:'Skirt state',label:'Assembled skirt',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@sew'],['prov:wasDerivedFrom','@embellished'],['prov:generatedAtTime','2026-07-10T12:00:00+02:00']]},
+ final:{at:{make:[2,.99],custody:[0,.2],trace:[2,.94]},d:'prod',type:'Finished skirt',label:'Skirt No. 0001',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@qc'],['prov:wasDerivedFrom','@assembled'],['prov:generatedAtTime','2026-07-10T17:00:00+02:00'],['serial number','0001'],['NFC tag','Carries this skirt’s GS1 Digital Link'],['trade item','@v1']]},
+ stock:{at:{custody:[0,.6]},d:'prod',type:'Skirt state',label:'In boutique stock',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@ship'],['prov:wasDerivedFrom','@final'],['prov:generatedAtTime','2026-07-18T10:00:00-04:00'],['prov:wasInvalidatedBy','@sale'],['prov:invalidatedAtTime','2026-11-20T15:00:00-05:00']]},
+ sold:{at:{custody:[0,1]},d:'prod',type:'Skirt state',label:'Sold to a client',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@sale'],['prov:wasDerivedFrom','@stock'],['prov:generatedAtTime','2026-11-20T15:00:00-05:00'],['owner details','Not recorded in the product graph']]},
+ prodDev:{at:{make:[3,.9],custody:[2,0]},d:'sus',type:'Employee 3315',label:'Product Developer',disp:'Product Developer (employee 3315)',f:[['@type','prov:Person'],['schema:identifier','3315'],['job title','Product Developer'],['prov:actedOnBehalfOf','@dMS']]},
+ carrier:{at:{custody:[2,.4]},d:'sus',type:'Organization',label:'Logistics partner',f:[['@type','prov:Organization'],['ID','Carrier GLN']]},
+ boutique:{at:{custody:[2,.8]},d:'sus',type:'Retail store',label:'RL boutique',f:[['@type','prov:Organization'],['gs1:globalLocationNumber','0012345000011'],['prov:actedOnBehalfOf','Ralph Lauren Corporation']]},
+ // ---- dye house: color approval and delivery updates [lane,x]
+ dyehouse:{at:{make:[3,0],dye:[0,.5]},spanAt:{dye:[.125,.875]},d:'sup',type:'Tier 2 dye house',label:'Creative Dyeing',disp:'Creative Dyeing & Printing Mills Pvt. Ltd.',f:[['@type','prov:Organization'],['rdfs:label','Creative Dyeing & Printing Mills Pvt. Ltd.'],['schema:url','https://opensupplyhub.org/production-locations/IN2019083W3EZGA'],['OS ID','IN2019083W3EZGA'],['location','Faridabad, Haryana, India'],['parent company','Creative Dyeing & Printing Mills Pvt. Ltd.'],['lux:supplyChainTier','Tier 2'],['process','Dyeing and finishing of fabric'],['step done here','@dyeLot2'],['workers','518 (reported by Ralph Lauren)'],['gender breakdown','Not yet reported'],['ZDHC MRSL conformance','91%'],['water use reporting','Worldly Facility Environmental Module'],['water use change','Down 6% from last year'],['strategic or key supplier','Yes'],['contact for updates','Account manager'],['everything else','Audits, climate and water risk, worker helplines: see Open Supply Hub'],['role in this demo','Dyes the polyamide tulle']]},
+ dyeLD1:{at:{dye:[1,.125]},d:'mkt',type:'Dye house step',label:'Lab dip, Feb 5–6',f:[['@type','prov:Activity'],['prov:used','@greige'],['target color','PANTONE 19-XXXX TCX'],['prov:generated','@ld1'],['prov:wasAssociatedWith','@dyehouse'],['prov:startedAtTime','2026-02-05T09:00:00+05:30'],['prov:endedAtTime','2026-02-06T11:00:00+05:30']]},
+ dyeLD2:{at:{dye:[1,.25]},d:'mkt',type:'Dye house step',label:'Lab dip, Feb 16–17',f:[['@type','prov:Activity'],['prov:used','@greige'],['prov:wasInformedBy','@rv1'],['prov:generated','@ld2'],['prov:wasAssociatedWith','@dyehouse'],['rdfs:comment','Re-submitted, cooler, after the February 10 rejection'],['prov:startedAtTime','2026-02-16T09:00:00+05:30'],['prov:endedAtTime','2026-02-17T11:00:00+05:30']]},
+ dyeLot1:{at:{dye:[1,.375]},d:'mkt',bad:true,type:'Dye house step',label:'Dyeing, lot 1',f:[['@type','prov:Activity'],['prov:used','@greige'],['color standard','@ld2'],['prov:generated','@sb1'],['prov:wasAssociatedWith','@dyehouse'],['prov:startedAtTime','2026-03-09T08:00:00+05:30'],['prov:endedAtTime','2026-03-11T18:00:00+05:30']]},
+ liab1:{at:{dye:[2,.625]},d:'ins',type:'Factory liability',label:'Lot 1 re-dye cost',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@chg'],['lux:liableParty','@dyehouse'],['lux:liabilityAmount','USD 1,850'],['rdfs:comment','Lot 1 dyed outside the approved shade tolerance; supplier fault under the vendor agreement'],['status','Accepted by the dye house on March 18'],['effect on costing sheet','None: the dye house absorbs the re-dye'],['prov:generatedAtTime','2026-03-17T10:12:00-04:00']]},
+ ld1:{at:{dye:[2,.125]},d:'ins',bad:true,type:'From the dye house',label:'Lab dip, round 1',f:[['@type','prov:Entity'],['prov:atLocation','@dyehouse'],['prov:generatedAtTime','2026-02-06T11:00:00+05:30'],['target color','PANTONE 19-XXXX TCX']]},
+ ld2:{at:{dye:[2,.25]},d:'ins',type:'From the dye house',label:'Lab dip, round 2',f:[['@type','prov:Entity'],['prov:atLocation','@dyehouse'],['prov:wasRevisionOf','@ld1'],['prov:generatedAtTime','2026-02-17T11:00:00+05:30'],['target color','PANTONE 19-XXXX TCX']]},
+ sb1:{at:{dye:[2,.375]},d:'ins',bad:true,type:'From the dye house',label:'Shade band, lot 1',f:[['@type','prov:Entity'],['prov:atLocation','@dyehouse'],['dye lot','Lot 1'],['prov:generatedAtTime','2026-03-12T16:00:00+05:30']]},
+ date2:{at:{dye:[2,.5]},d:'ins',type:'Revised date',label:'Ex-mill: Apr 14',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@chg'],['prov:wasRevisionOf','@date1'],['ex-mill date','2026-04-14'],['prov:generatedAtTime','2026-03-17T10:12:00-04:00']]},
+ date1:{at:{},d:'ins',type:'Original date',label:'Ex-mill: Apr 3',f:[['@type','prov:Entity'],['ex-mill date','2026-04-03'],['prov:wasInvalidatedBy','@chg'],['prov:invalidatedAtTime','2026-03-17T10:12:00-04:00']]},
+ sb2:{at:{dye:[2,.875]},d:'ins',type:'From the dye house',label:'Shade band, lot 2',f:[['@type','prov:Entity'],['prov:atLocation','@dyehouse'],['dye lot','Lot 2, re-dyed'],['prov:wasRevisionOf','@sb1'],['prov:generatedAtTime','2026-03-26T16:00:00+05:30']]},
+ rep2:{at:{dye:[2,1]},d:'ins',type:'Lab report',label:'Test report, lot 2',f:[['@type','prov:Entity'],['prov:wasGeneratedBy','@test2'],['schema:about','@poly'],['test','Restricted substances'],['test','Colorfastness to washing'],['test','Colorfastness to light'],['rdfs:comment','Passed'],['prov:generatedAtTime','2026-04-06T15:00:00+05:30']]},
+ rv1:{at:{dye:[3,.125]},d:'mkt',bad:true,type:'Lab dip review',label:'Feb 10: rejected',f:[['@type','prov:Activity'],['prov:used','@ld1'],['prov:wasAssociatedWith','@fabLead'],['prov:qualifiedAssociation','@fabLead, role: Lab dip approver'],['rdfs:comment','Rejected: too warm against the Pantone standard'],['prov:startedAtTime','2026-02-10T09:30:00-05:00'],['prov:endedAtTime','2026-02-10T09:55:00-05:00']]},
+ rv2:{at:{dye:[3,.25]},d:'mkt',type:'Lab dip review',label:'Feb 20: approved',f:[['@type','prov:Activity'],['prov:used','@ld2'],['prov:wasInformedBy','@rv1'],['prov:wasAssociatedWith','@fabLead'],['prov:qualifiedAssociation','@fabLead, role: Lab dip approver'],['rdfs:comment','Approved as the color standard for bulk'],['prov:startedAtTime','2026-02-20T14:00:00-05:00'],['prov:endedAtTime','2026-02-20T14:20:00-05:00']]},
+ rv3:{at:{dye:[3,.375]},d:'mkt',bad:true,type:'Shade band review',label:'Mar 16: rejected',f:[['@type','prov:Activity'],['prov:used','@sb1'],['prov:wasInformedBy','@rv2'],['prov:wasAssociatedWith','@fabLead'],['prov:qualifiedAssociation','@fabLead, role: Bulk shade approver'],['rdfs:comment','Rejected: lot 1 outside tolerance; re-dye requested'],['prov:startedAtTime','2026-03-16T11:00:00-04:00'],['prov:endedAtTime','2026-03-16T11:40:00-04:00']]},
+ chg:{at:{dye:[3,.5625]},d:'mkt',type:'Date and cost update',label:'Mar 17: updated',f:[['@type','prov:Activity'],['prov:wasInformedBy','@rv3'],['prov:generated','@date2'],['prov:generated','@liab1'],['prov:wasAssociatedWith','@pmgr'],['prov:qualifiedAssociation','@pmgr, role: Owner of the delivery date'],['rdfs:comment','Ex-mill moved from April 3 to April 14 to allow the re-dye; re-dye cost assigned to the dye house'],['software','PLM system (prov:SoftwareAgent)'],['prov:startedAtTime','2026-03-17T10:12:00-04:00'],['prov:endedAtTime','2026-03-17T10:12:00-04:00']]},
+ rv4:{at:{dye:[3,.875]},d:'mkt',type:'Shade band review',label:'Mar 30: approved',f:[['@type','prov:Activity'],['prov:used','@sb2'],['prov:wasInformedBy','@rv3'],['prov:wasAssociatedWith','@fabLead'],['prov:qualifiedAssociation','@fabLead, role: Bulk shade approver'],['rdfs:comment','Approved: lot 2 within tolerance'],['prov:startedAtTime','2026-03-30T10:00:00-04:00'],['prov:endedAtTime','2026-03-30T10:25:00-04:00']]},
+ test2:{at:{dye:[3,1]},d:'mkt',type:'Lab test',label:'Apr 2–6: passed',f:[['@type','prov:Activity'],['tested','Lot 2 tulle'],['prov:generated','@rep2'],['prov:wasAssociatedWith','@lab'],['ordered by','@fabLead'],['prov:startedAtTime','2026-04-02T09:00:00+05:30'],['prov:endedAtTime','2026-04-06T15:00:00+05:30']]},
+ fabLead:{at:{dye:[4,.25]},d:'sus',type:'Employee 1042',label:'Fabric Lead',disp:'Fabric Lead (employee 1042)',f:[['@type','prov:Person'],['schema:identifier','1042'],['job title','Fabric Lead'],['prov:actedOnBehalfOf','@dMS']]},
+ pmgr:{at:{dye:[4,.66]},d:'sus',type:'Employee 2087',label:'Product Manager',disp:'Product Manager (employee 2087)',f:[['@type','prov:Person'],['schema:identifier','2087'],['job title','Product Manager'],['prov:actedOnBehalfOf','@dMS']]},
+ lab:{at:{dye:[4,1]},d:'sus',type:'Accredited lab',label:'Testing lab',disp:'Testing lab',f:[['@type','prov:Organization'],['prov:actedOnBehalfOf','@fabLead'],['during step','@test2'],['accreditation','ISO/IEC 17025'],['approved by','@dMS'],['tests run for this skirt','Restricted substances'],['tests run for this skirt','Colorfastness to washing'],['tests run for this skirt','Colorfastness to light'],['report','@rep2'],['turnaround','4 days']]},
+ // ---- supplier trace [lane,x]
+ glassMk:{at:{trace:[0,.38]},d:'sup',type:'Raw-material supplier',label:'Glass bead maker',f:[['@type','prov:Organization'],['gs1:globalLocationNumber','0012345000022'],['lux:supplyChainTier','Tier 2']]},
+ bugleMk:{at:{trace:[0,.66]},d:'sup',type:'Raw-material supplier',label:'Bugle bead maker',f:[['@type','prov:Organization'],['gs1:globalLocationNumber','0012345000033'],['lux:supplyChainTier','Tier 2']]},
+ seqMk:{at:{trace:[0,.94]},d:'sup',type:'Raw-material supplier',label:'Sequin maker',f:[['@type','prov:Organization'],['gs1:globalLocationNumber','0012345000044'],['lux:supplyChainTier','Tier 2']]}
+};
+// edges: [subject, object, predicate]
+const E=[
+ ['style','deco','wdt:P135'],['style','niagara','prov:wasInfluencedBy'],['style','archive','prov:wasDerivedFrom'],['style','post','schema:subjectOf'],['style','collection','schema:isPartOf'],['review','collection','schema:itemReviewed'],['review','style','schema:mentions'],['embroid','aariT','lux:craftTechnique'],['style','beading','cc:hasTechnique'],['style','embroid','cc:hasTechnique'],
+ ['v1','style','schema:isVariantOf'],
+ ['v1','poly','gs1:textileMaterial'],['v1','glass','schema:material'],['v1','bugle','schema:material'],['v1','sequins','schema:material'],['v1','atelier','gs1:manufacturingPlant'],['v1','dpp','gs1:dpp'],
+ ['poly','mill','gs1:manufacturingPlant'],['dyeLot2','greige','prov:used'],['dyeLot2','poly','prov:generated'],['dyeLot2','dyehouse','prov:wasAssociatedWith'],['poly','oeko','gs1:certification'],['mill','blue','gs1:certification'],['glass','test','gs1:certification'],['bugle','test','gs1:certification'],['sequins','test','gs1:certification'],
+ ['claim','oeko','lux:claimEvidence'],['claim','test','lux:claimEvidence'],
+ ['labtest','poly','schema:about'],['inspect','poly','schema:about'],
+ // development
+ ['sketch','dDesign','prov:wasAttributedTo'],['costing','dMP','prov:wasAttributedTo'],
+ ['techpack','dMS','prov:wasAttributedTo'],['callouts','dMS','prov:wasAttributedTo'],['pattern','dMS','prov:wasAttributedTo'],['dircard','dMS','prov:wasAttributedTo'],['bom','dMS','prov:wasAttributedTo'],['inputCtl','dMS','prov:wasAttributedTo'],
+ ['labdip','dMS','prov:wasAttributedTo'],['shade','dMS','prov:wasAttributedTo'],['inspect','dMS','prov:wasAttributedTo'],['labtest','dMS','prov:wasAttributedTo'],['post','dCS','prov:wasAttributedTo'],
+ ['techpack','sketch','prov:wasDerivedFrom'],['callouts','techpack','prov:wasDerivedFrom'],['pattern','techpack','prov:wasDerivedFrom'],['dircard','pattern','prov:wasDerivedFrom'],['bom','techpack','prov:wasDerivedFrom'],['costing','bom','prov:wasDerivedFrom'],['inputCtl','bom','prov:wasDerivedFrom'],['shade','labdip','prov:wasDerivedFrom'],
+ // production and custody
+ ['markerMk','pattern','prov:used'],['markerMk','marker','prov:generated'],['markerMk','atelier','prov:wasAssociatedWith'],['cut','markerMk','prov:wasInformedBy'],
+ ['cut','poly','prov:used'],['cut','marker','prov:used'],['cut','cutp','prov:generated'],['cut','atelier','prov:wasAssociatedWith'],
+ ['aari','cutp','prov:used'],['aari','glass','prov:used'],['aari','bugle','prov:used'],['aari','sequins','prov:used'],['aari','cut','prov:wasInformedBy'],['aari','embellished','prov:generated'],['aari','embUnit','prov:wasAssociatedWith'],
+ ['sew','embellished','prov:used'],['sew','aari','prov:wasInformedBy'],['sew','assembled','prov:generated'],['sew','atelier','prov:wasAssociatedWith'],
+ ['qc','assembled','prov:used'],['qc','sew','prov:wasInformedBy'],['qc','final','prov:generated'],['qc','prodDev','prov:wasAssociatedWith'],
+ ['ship','final','prov:used'],['ship','qc','prov:wasInformedBy'],['ship','stock','prov:generated'],['ship','carrier','prov:wasAssociatedWith'],
+ ['stock','sale','prov:wasInvalidatedBy'],['sale','ship','prov:wasInformedBy'],['sale','sold','prov:generated'],['sale','boutique','prov:wasAssociatedWith'],
+ // dye house
+ ['knit','mill','prov:wasAssociatedWith'],['knit','greige','prov:generated'],['greigeQC','greige','prov:used'],['greigeQC','fabLead','prov:wasAssociatedWith'],['dyeLot1','greige','prov:used'],['closeout','chg','prov:wasInformedBy'],['closeout','liab2','prov:generated'],['closeout','pmgr','prov:wasAssociatedWith'],
+ ['dyeLD1','ld1','prov:generated'],['dyeLD1','dyehouse','prov:wasAssociatedWith'],['dyeLD2','ld2','prov:generated'],['dyeLD2','dyehouse','prov:wasAssociatedWith'],['dyeLot1','sb1','prov:generated'],['dyeLot1','dyehouse','prov:wasAssociatedWith'],['dyeLot2','sb2','prov:generated'],['chg','liab1','prov:generated'],['liab1','dyehouse','lux:liableParty'],
+ ['rv1','ld1','prov:used'],['rv1','fabLead','prov:wasAssociatedWith'],['rv2','ld2','prov:used'],['rv2','fabLead','prov:wasAssociatedWith'],['rv3','sb1','prov:used'],['rv3','fabLead','prov:wasAssociatedWith'],['chg','rv3','prov:wasInformedBy'],['chg','date2','prov:generated'],['chg','pmgr','prov:wasAssociatedWith'],['rv4','sb2','prov:used'],['rv4','fabLead','prov:wasAssociatedWith'],['test2','rep2','prov:generated'],['test2','lab','prov:wasAssociatedWith'],['lab','fabLead','prov:actedOnBehalfOf'],
+ // supplier trace
+ ['glass','glassMk','gs1:manufacturingPlant'],['bugle','bugleMk','gs1:manufacturingPlant'],['sequins','seqMk','gs1:manufacturingPlant'],
+ ['cutp','poly','prov:wasDerivedFrom'],['embellished','cutp','prov:wasDerivedFrom'],['embellished','glass','prov:wasDerivedFrom'],['embellished','bugle','prov:wasDerivedFrom'],['embellished','sequins','prov:wasDerivedFrom'],['assembled','embellished','prov:wasDerivedFrom'],['final','assembled','prov:wasDerivedFrom']
+];
+// predicates drawn object-to-subject so arrows follow the flow of work
+const DEF={
+ ship:'The skirt traveling from the atelier in Italy to the boutique, July 14 to 18, handled by our logistics partner. It turns the finished skirt into boutique stock.',
+ stock:'The skirt sitting in the boutique, available to sell, from July 18 until the sale on November 20. When the skirt is sold, this state ends, and the record keeps the exact time it ended. That end date is what stops anyone from passing the skirt off as unsold stock later.',
+ sale:'The boutique selling this exact skirt on November 20. The sale ends its time as stock and starts its life as a client’s skirt.',
+ sold:'The skirt after it was sold. The record notes that it has been sold and when, but not who bought it: client details stay out of the product record. A resale platform can confirm the skirt is genuine and was sold new on this date.',
+ carrier:'The shipping company that moved the skirt from the atelier to the boutique. Recorded as a company, not as individual drivers or handlers.',
+ boutique:'The Ralph Lauren store that received and sold the skirt. It is recorded as the organization responsible for the sale, not the individual staff member.',
+ deco:'The design style the skirt works in. Art Deco began in France in the 1920s and is known for strong geometry, symmetry and glamorous materials. It is linked to its Wikidata entry, so the term means the same thing in every system that reads it.',
+ niagara:'The building the designer named as an inspiration: the Niagara Mohawk Building in Syracuse, New York, a 1932 Art Deco landmark. Recording the source keeps the design story intact for the archive, for press and for future collections.',
+ archive:'A place to record an archive piece this design reinterprets. This skirt is not based on one, so the field is intentionally empty. Leaving it empty is allowed and does not break the record.',
+ beading:'A technique: stitching beads onto fabric. Recorded as its own entry, separate from embroidery, so each technique can be searched, credited and costed on its own.',
+ embroid:'A technique: decorative stitching by hand or machine. This general term comes from Costume Core, a shared vocabulary for describing clothing. The house’s more specific name for the kind used here is Aari embroidery.',
+ aariT:'Aari embroidery: a hand-embroidery tradition from India, worked as a chain stitch with a fine hooked needle called an Aari hook. It is closely tied to Kutch in Gujarat and to Kashmir. Recording its name and origin is what lets every caption, product page and passport credit the craft correctly. It is linked to Wikidata’s broader entry for the embroidery of India, since Wikidata has no entry for Aari embroidery itself.',
+ style:'The skirt as a design: the Camila Embellished Tulle Maxiskirt, style number 100108881. It holds what every size and color share, such as name, season, techniques and inspiration. This is the record the rest of the graph hangs from.',
+ v1:'One sellable version of the style: Dark Grey, size 4, with its own barcode (GTIN). Materials, factory and passport belong here, because they can differ from one version to the next.',
+ dpp:'The Digital Product Passport: the public record a client, reseller, recycler or regulator sees after scanning the QR code. It shows only a selected part of this record.',
+ oeko:'A safety certificate for the tulle. OEKO-TEX STANDARD 100 means the fabric was tested for harmful substances. It covers the tulle as sold by the mill, not the finished skirt, and it expires on February 15, 2027.',
+ blue:'A certificate for the mill, not the fabric. bluesign SYSTEM PARTNER means the mill manages the chemicals it uses and how it uses them to a set standard.',
+ labtest:'The Fabric Lead’s record of the lab test on the tulle: restricted chemicals and how well the color holds up. It passed. It says nothing about the beads or sequins.',
+ inspect:'The Fabric Lead’s record of the fabric inspection: a 4-point check for holes, runs and uneven knitting. It passed.',
+ test:'A chemical test the beads and sequins still need. Nothing is on file, so the skirt cannot claim to be tested as a whole. Sequins are often plastic, which makes this check important.',
+ post:'Ralph Lauren’s own Instagram reel featuring the skirt, posted November 6 for #RLHoliday. The record links to the post; the post itself stays on Instagram.',
+ collection:'The runway show the skirt came from: Ralph Lauren’s Fall 2026 womenswear, shown at New York Fashion Week at the Jack Shainman Gallery in Tribeca in February 2026.',
+ review:'An outside editorial about the Fall 2026 show, written by Kristen Nichols for Who What Wear on February 12, 2026. The skirt appears in one of its runway photos. Tracking reviews shows design how critics received the collection.',
+ claim:'Marketing copy someone has proposed: “OEKO-TEX certified.” It overstates the evidence, because the certificate covers the tulle only and the beads and sequins are untested. Shown in red until it is fixed.',
+ mill:'The company that knits our polyamide tulle. It makes the fabric undyed (greige) to our order and ships it to the dye house. It is a Tier 2 supplier: it makes materials, not finished garments. Call its sales manager about knitting dates or quantities.',
+ dyehouse:'The company that dyes the greige tulle Dark Grey to match the beads and sequins. It sends us lab dips and shade bands to approve before and during bulk dyeing, and it ships the finished tulle to the atelier. A real Tier 2 dye house; its role in making this skirt is illustrative.',
+ knit:'The mill knitting our 1,200 yards of tulle, January 12 to 26. The Fabric Lead placed the order on January 8. Knitting dates matter because the dye house cannot start until the greige arrives.',
+ greige:'Undyed tulle, straight off the knitting machine. "Greige" (said "gray") is the trade word for fabric before dyeing or finishing. This is what the mill sends to the dye house.',
+ greigeQC:'The Fabric Lead checking the greige when it reached the dye house on January 30, using a 4-point inspection for holes, runs and uneven knitting. It passed, so any later color problem could not be blamed on the base fabric.',
+ dyeLD1:'The dye house dyeing a small test swatch, a lab dip, to show it can hit our Dark Grey before dyeing the whole order. This was the first attempt, February 5 and 6.',
+ ld1:'The first test swatch the dye house sent us. A lab dip is a small piece of our fabric dyed to the target color, so we can approve the color before hundreds of yards are dyed. This one came out too warm.',
+ rv1:'The Fabric Lead comparing the first lab dip with the Pantone standard on February 10 and rejecting it: the grey had too much warmth. The dye house had to try again.',
+ dyeLD2:'The dye house making a second, cooler lab dip after the February 10 rejection, February 16 and 17.',
+ ld2:'The second test swatch. It matched our Dark Grey, so it became the approved color standard that every bulk lot is checked against.',
+ rv2:'The Fabric Lead approving the second lab dip on February 20. From this moment the dye house has a signed-off color to match in bulk.',
+ dyeLot1:'The dye house dyeing the full order for the first time, March 9 to 11. A lot is one batch dyed together; every yard in it shares the same shade. This lot missed the approved color.',
+ sb1:'A strip cut from dye lot 1 and sent to us to approve. A shade band shows the bulk color, which can drift from the lab dip. This one was outside tolerance.',
+ rv3:'The Fabric Lead rejecting lot 1 on March 16: the bulk color had drifted too far from the approved lab dip. The dye house had to re-dye the fabric, which set off a delay and a cost.',
+ chg:'The Product Manager updating the plan on March 17, the morning after lot 1 was rejected. Two decisions came out of it: a new ship date for the tulle, and a re-dye charge assigned to the dye house.',
+ date2:'The date the finished, dyed tulle is ready to leave the dye house. The trade calls this the ex-mill date. It was April 3; the re-dye pushed it to April 14. It does not include shipping time to the atelier. The April 3 date is kept as the earlier version.',
+ liab1:'A cost someone owes because something went wrong. The dye house owes us USD 1,850 for re-dyeing lot 1, because it missed a color we had already approved. The dye house accepted the charge on March 18, so our margin is untouched.',
+ dyeLot2:'The dye house re-dyeing the tulle, March 23 to 25, to the approved Dark Grey. This is the fabric that was cut and made into the skirt.',
+ sb2:'A strip cut from re-dyed lot 2 and sent to us to approve. It was within tolerance.',
+ rv4:'The Fabric Lead approving lot 2 on March 30. The fabric can now be tested and shipped.',
+ test2:'An outside lab testing lot 2, April 2 to 6, for restricted chemicals and for how well the color holds up to washing and light. It passed.',
+ rep2:'The lab’s written results for lot 2. This is the evidence behind any claim we make about the tulle’s chemical safety.',
+ closeout:'The Product Manager closing out the fabric order on April 20: counting what was used and what is left. 200 yards of greige were still at the mill.',
+ liab2:'Fabric we committed to and did not use. We owe the mill USD 1,300 for 200 yards of greige it knitted to our order. Unlike the re-dye, this cost lands on us and lowers the skirt’s margin, unless we use the fabric for next season’s reorder.',
+ fabLead:'Our Fabric Lead in Manufacturing & Sourcing, recorded by employee ID rather than name. They order the fabric and approve its quality and color: greige, lab dips, shade bands and test results.',
+ pmgr:'Our Product Manager in Manufacturing & Sourcing, recorded by employee ID rather than name. They own the calendar and the cost: ship dates, supplier liabilities and the effect of both on margin.',
+ lab:'An accredited testing lab working for the Fabric Lead. It runs the chemical and colorfastness tests; the Fabric Lead decides what to test and is the person to call about results.',
+ poly:'The finished, dyed tulle used for the skirt’s shell and lining: 100% polyamide, dyed Dark Grey. The fiber name follows the US textile labeling rules (16 CFR Part 303), which accept the international name “polyamide” as well as “nylon.” That rule is linked as the source.',
+ pattern:'The skirt’s pattern pieces, made by our Patternmaker. The factory uses it to plan how the pieces are cut.',
+ glass:'Glass beads, one of three trims hand-applied in the Aari embroidery. Each trim has its own supplier.',
+ bugle:'Bugle beads: long, tube-shaped glass beads, one of three trims in the embroidery.',
+ sequins:'Sequins, one of three trims in the embroidery. Sequins are often plastic, which is why they need their own chemical test.',
+ markerMk:'The atelier laying out every pattern piece on the fabric width to waste as little tulle as possible, July 3. The result is the marker.',
+ marker:'The cutting plan: a full-size layout of every pattern piece on the fabric, used as the guide for cutting. Made by the factory, not by us.',
+ cut:'The atelier cutting the dyed tulle into pattern pieces along the marker, July 6.',
+ cutp:'The flat pieces of the skirt, cut but not yet sewn.',
+ aari:'The embroidery unit hand-stitching the beads and sequins onto the flat panels with an Aari hook, July 7 to 9. Embroidery happens before sewing because the panels must lie flat on a frame.',
+ embellished:'The cut panels after the beads and sequins are stitched on, ready to be sewn together.',
+ sew:'The atelier sewing the embroidered panels and lining into a skirt, July 10.',
+ assembled:'The sewn skirt, before the final quality check.',
+ qc:'Our own Product Developer checking the finished skirt at the atelier on July 10: measurements, construction and embroidery. This is a Ralph Lauren check, not the factory’s.',
+ final:'This exact skirt, one physical piece with its own serial number. Its record is what the NFC tag in the care label points to.',
+ atelier:'The Tier 1 factory that makes the marker, cuts the fabric and sews the skirt. Tier 1 means it makes the finished garment. Its production manager is the contact for updates.',
+ embUnit:'The atelier’s embroidery unit, where Aari artisans hand-apply the beads and sequins. Ralph Lauren counts embroidery units as Tier 1 value-adding processing units. Its studio manager is the contact.',
+ prodDev:'Our Product Developer in Manufacturing & Sourcing, recorded by employee ID. They run the final quality check on site before the skirt ships.'
+};
+Object.keys(DEF).forEach(k=>{if(N[k])N[k].about=DEF[k]});
+const REV=new Set(['prov:used','prov:wasInformedBy','prov:wasDerivedFrom','prov:wasRevisionOf']);
+const revIn=(g,p)=>REV.has(p)||(g==='trace'&&p==='gs1:manufacturingPlant');
+const ek=e=>e[0]+'>'+e[1];
+const inG=(k,g)=>!!N[k].at[g];
+const gEdges=g=>E.filter(e=>inG(e[0],g)&&inG(e[1],g)).map(ek);
+const MAKE_UNUSED=['markerMk>pattern','markerMk>marker','markerMk>atelier','cut>markerMk','cut>poly','cut>marker','cut>cutp','cut>atelier','aari>cutp','aari>glass','aari>bugle','aari>sequins','aari>cut','aari>embellished','aari>embUnit','sew>embellished','sew>aari','sew>assembled','sew>atelier','qc>assembled','qc>sew','qc>final','qc>inspector'];
+const DYE=['knit>mill','knit>greige','greigeQC>greige','greigeQC>fabLead','dyeLot1>greige','dyeLD1>ld1','dyeLD1>dyehouse','dyeLD2>ld2','dyeLD2>dyehouse','dyeLot1>sb1','dyeLot1>dyehouse','dyeLot2>sb2','dyeLot2>dyehouse','chg>liab1','liab1>dyehouse','lab>fabLead','rv1>ld1','rv1>fabLead','rv2>ld2','rv2>fabLead','rv3>sb1','rv3>fabLead','chg>rv3','chg>date2','chg>pmgr','rv4>sb2','rv4>fabLead','test2>rep2','test2>lab'];
+const ROLES=[
+ ['des','Design',[
+  ['What should we carry into next season from this skirt?',['review>collection','review>style','style>embroid','embroid>aariT','glass>test','bugle>test','sequins>test'],'Three things. Critics liked the collection, and the beadwork was singled out, so the Aari embroidery is worth building on and naming in press notes next time. The first bulk lot of tulle came back too warm and cost the dye house eleven days, so lock the color with the dye house earlier. And the glass beads, bugle beads and sequins still have no chemical test, so get those done before the trims are used again.',true,['glass','bugle','sequins']],
+  ['What inspired this design?',['style>deco','style>niagara','style>archive'],'Art Deco. The designer pointed to the Niagara Mohawk Building in Syracuse, a 1932 Art Deco landmark. This one isn’t based on an archive piece, so that field is simply left empty. Years from now, the archive team will still know where the idea came from.',false]]],
+ ['pm','Product Manager',[
+  ['Did the tulle leave the dye house on time?',DYE,'No, it left eleven days late, and the record shows exactly why. The greige from the mill was on time: it reached the dye house on January 30 and passed inspection that day. The first bulk lot failed its shade review on March 16, the dye house re-dyed, and the new lot passed on March 30 and cleared lab testing on April 6. The tulle left the dye house on April 14 instead of April 3. The atelier didn’t start cutting until July, so the delay didn’t reach the skirt.',false,null,'dye','chg'],
+  ['What do we owe our tulle suppliers, and what does it do to our margin?',['dyeLot1>sb1','dyeLot1>dyehouse','rv3>sb1','chg>rv3','chg>liab1','liab1>dyehouse','chg>pmgr','closeout>chg','closeout>liab2','closeout>pmgr'],'Two liabilities, going in opposite directions. The dye house owes the cost of the lot 1 re-dye, USD 1,850: lot 1 missed a shade the Fabric Lead had already approved, so under the vendor agreement it’s their fault, and they accepted the charge on March 18. That one leaves our margin alone. We owe the mill for 200 yards of greige it knitted to our order and we never used, USD 1,300, logged at fabric close-out on April 20. That one is charged to the style and does lower the skirt’s margin, unless we use the greige for next season’s reorder.',true,['liab2'],'dye','liab2'],
+  ['Who moved the tulle delivery date, and why?',['chg>rv3','chg>date2','chg>pmgr','rv3>sb1','rv3>fabLead'],'The Product Manager (employee 2087) moved it from April 3 to April 14 at 10:12 a.m. on March 17, the morning after the Fabric Lead rejected lot 1. The April 3 date isn’t erased. It’s kept as the earlier version, so anyone can see what changed, who changed it and what prompted it.',false,null,'dye','date2'],
+  ['Which suppliers handled this skirt, and who do I call for updates?',['dyeLot2>greige','dyeLot2>poly','dyeLot2>dyehouse','cut>poly','markerMk>atelier','cut>atelier','aari>embUnit','sew>atelier','qc>prodDev','cut>markerMk','aari>cut','sew>aari','qc>sew'],'Four factories, plus one of our own people. Tulle Mill Fittizia in Surat knitted the greige tulle in January. Creative Dyeing & Printing Mills in Faridabad, India, dyed it Dark Grey to match the beads and sequins. The lot we used was dyed March 23 to 25 and left the dye house on April 14. Atelier Fittizio made the marker on July 3 and cut the tulle on July 6, then sent the panels to its embroidery unit, Ricamificio Fittizio, where Aari artisans worked from July 7 to 9. The panels came back to the atelier to be sewn on July 10, and our Product Developer (employee 3315) ran the final quality check that afternoon. For updates, call the mill’s sales manager, the dye house’s account manager, the atelier’s production manager or the embroidery studio’s manager; each is named in that factory’s record.',false,null,'make','dyehouse']]],
+ ['fab','Fabric Lead',[
+  ['Where did the tulle come from, and was the base fabric good before dyeing?',['knit>mill','knit>greige','greigeQC>greige','greigeQC>fabLead','dyeLot1>greige'],'From Tulle Mill Fittizia in Surat, our Tier 2 mill, which knits the polyamide tulle undyed, as greige. You ordered 1,200 yards on January 8; the mill knitted them from January 12 to 26 and shipped them to Creative Dyeing. You passed the greige on a 4-point inspection on January 30, before any dyeing started. So when lot 1 later came out too warm, we knew the base fabric wasn’t the cause and could hold the dye house responsible.',false,null,'dye','mill'],
+  ['Where does color approval stand for the tulle?',['dyeLD1>ld1','dyeLD1>dyehouse','dyeLD2>ld2','dyeLD2>dyehouse','dyeLot1>sb1','dyeLot1>dyehouse','dyeLot2>sb2','dyeLot2>dyehouse','rv1>ld1','rv1>fabLead','rv2>ld2','rv2>fabLead','rv3>sb1','rv3>fabLead','rv4>sb2','rv4>fabLead'],'Approved, after two misses. Creative Dyeing sends; you decide. Its first lab dip came back too warm and you rejected it on February 10. The second matched and you approved it on February 20. In bulk, lot 1 drifted outside tolerance and you rejected it on March 16, and the re-dyed lot 2 passed on March 30. Each call carries your employee ID and a timestamp, so a color complaint later can be traced to the exact lot and decision.',false,null,'dye','rv4'],
+  ['Which materials still need a chemical test?',['poly>oeko','labtest>poly','inspect>poly','glass>test','bugle>test','sequins>test'],'The tulle is covered: it carries OEKO-TEX STANDARD 100, and lot 2 passed restricted-substances and colorfastness tests on April 6 at the accredited lab you ordered them from. The glass beads, bugle beads and sequins have nothing on file. Ask each of those three suppliers for a test before the skirt goes into a passport.',true,['glass','bugle','sequins']],
+  ['When does the tulle’s OEKO-TEX certificate expire?',['poly>oeko'],'February 15, 2027, '+(days>=0?days+' days from now.':(-days)+' days ago.')+' Ask the mill for the renewal now so the passport never shows an expired certificate.',days<90]]],
+ ['sus','Sustainability',[
+  ['Is the dye house meeting our chemical and water goals?',['dyeLot2>dyehouse'],'Yes, on both counts we report on. Its latest chemical inventory conforms 91% with the ZDHC Manufacturing Restricted Substances List, ahead of the 88% we reported across our supply chain. It reports water use through Worldly’s Facility Environmental Module, as our supplier policy asks, and its use fell 6% last year. For anything we don’t report on, such as audit history or local water stress, its Open Supply Hub profile is one click away.',false,null,'make','dyehouse'],
+  ['Can we name the dye house in our next supplier disclosure?',['dyeLot2>dyehouse'],'Almost. For each factory we publish its name, location, parent company, product type, total workers and gender breakdown. The record has everything except the gender breakdown, so ask the dye house for it before the next disclosure goes out.',true,['dyehouse'],'make','dyehouse'],
+  ['A resale platform asks us to confirm skirt No. 0001 is genuine. Can we?',['qc>final','qc>prodDev','ship>final','ship>stock','stock>sale','sale>sold','ship>carrier','sale>boutique'],'Yes. The NFC tag in its care label links to this exact skirt’s record. Our Product Developer passed it at final inspection on July 10, 2026, it arrived at the boutique on July 18, and it was sold on November 20. A copy won’t have a record, and if a second skirt shows up claiming the same tag, the record shows the real one was already sold. That record is also what the passport needs for resale.',false,null,'custody','final']]],
+ ['mkt','Marketing',[
+  ['Where has this skirt been featured?',['style>post','review>style'],'Two places so far: our own Instagram reel on November 6 for #RLHoliday, and Who What Wear’s review of the Fall 2026 show on February 12, where the skirt appears in a runway photo. Click either one to read or watch the original.',false],
+  ['What has been the critical reception of the Fall 2026 collection?',['style>collection','review>collection','review>style'],'Warm. Who What Wear saw the show as more proof that Ralph Lauren can make timeless style feel new, and called out the countryside tweeds, riding boots, jacquard florals and velvet eveningwear. The writer praised the artisans’ beadwork but didn’t name the technique, a missed chance to tell the Aari story. Put the technique and where it comes from in the next press kit.',false,null,'main','review'],
+  ['How should our copy name the embroidery?',['style>embroid','embroid>aariT'],'Call it Aari embroidery, and say where it comes from: a hooked-needle chain-stitch tradition from India, closely tied to Kutch in Gujarat and to Kashmir. Vague phrases like “hand-applied embellishments” are exactly what drew public criticism before, because they take the credit away from the culture that created the craft. Use the craft’s own name rather than a Western stand-in like “tambour,” credit the artisans who did the work, and run new copy past the production team before it goes out. Everything you need is already in this skirt’s record.',false,null,'main','aariT'],
+  ['Can we call the skirt “OEKO-TEX certified”?',['claim>oeko','claim>test'],'Not as written. The certificate covers the tulle, not the whole skirt, and the beads and sequins haven’t been tested. “Made with OEKO-TEX STANDARD 100 certified tulle” is accurate and safe to use.',true]]]
+];
+const AUD=[['public','Public'],['regulator','Regulator (restricted)']];
+const AUDNOTE={public:'Anyone who scans the QR code: the owner, a future buyer, a resale shop or a recycler.',regulator:'Authorized inspectors log in to see the public view plus the details they need to check the product against the rules.'};
+const B='public regulator',R='regulator';
+const PF=[
+ ['Product','Camila Embellished Tulle Maxiskirt',B],
+ ['Label','Ralph Lauren Collection',B],
+ ['Style number','100108881',B],
+ ['GTIN','00012345679001',B],
+ ['Color','Dark Grey',B],
+ ['Shell','100% polyamide, excluding decoration',B],
+ ['Lining','100% polyamide',B],
+ ['Embellishment','Glass beads',B],
+ ['Embellishment','Bugle beads',B],
+ ['Embellishment','Sequins',B],
+ ['Made in','Italy',B],
+ ['Care','Dry clean',B],
+ ['Craft','Aari embroidery, by hand',B],
+ ['Craft','Beading, by hand',B],
+ ['Craft origin','Aari embroidery is a hooked-needle chain-stitch tradition from India',B],
+ ['Aesthetic','Art Deco',B],
+ ['Inspired by','Niagara Mohawk Building, Syracuse, 1932',B],
+ ['Where to buy','In store only, by appointment',B],
+ ['Certification','Made with OEKO-TEX STANDARD 100 certified tulle',B],
+ ['Finished on','July 10, 2026',B],
+ ['Authenticity','NFC tag in the care label links to this skirt’s record',B],
+ ['End of life','Remove beads and sequins before fiber recycling',B],
+ ['Take-back','Return it to a Ralph Lauren boutique. Book an appointment at a store near you.',B],
+ ['Responsible company','Brand owner, with address',R],
+ ['EU importer','Name and address',R],
+ ['Certificate standard','OEKO-TEX STANDARD 100',R],
+ ['Certificate number','OTS-1123',R],
+ ['Certificate valid to','February 15, 2027',R],
+ ['Certificate scope','Tulle fabric only',R],
+ ['Glass beads test','None declared',R,'warn'],
+ ['Bugle beads test','None declared',R,'warn'],
+ ['Sequins test','None declared',R,'warn'],
+ ['Recycled content','0%',R]
+];
+const HIDDEN=['Development documents, such as the sketch sheet, pattern and costing sheet','The department and role responsible for each document','Facility names, GLNs and supply-chain tiers','Production steps, their dates and the factory or employee responsible for each','Supplier names for each material','Lab dip and shade band decisions, and who made them','Delivery date changes and their history','Factory liabilities and their effect on margin','Claim-to-evidence links under review','Proposed marketing copy and campaign links','Press coverage and the house’s reception notes'];
+let state={role:'pm',q:0,node:null,view:'overview',aud:'public',g:'main',fmt:'ttl'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dn=k=>N[k].disp||N[k].type+': '+N[k].label;
+const nm=(v,t)=>{if(/^https:\/\//.test(v))return '<a class="ext" href="'+esc(v)+'" target="_blank" rel="noopener" title="'+esc(v)+'">'+esc(t||v.replace(/^https:\/\/(www\.)?([^\/]+).*$/,'$2'))+' ↗</a>';const q=String(v).match(/^@(\w+), role: (.+)$/);if(q&&N[q[1]])return esc(dn(q[1]))+' <span class="pl">— role: '+esc(q[2])+'</span>';return esc(v).replace(/@(\w+)/g,(m,k)=>N[k]?esc(dn(k)):m)};
+const lab=p=>'<code>'+esc(p)+'</code>'+(PL[p]?' <span class="pl">('+esc(PL[p])+')</span>':'');
+$('hidden').innerHTML=HIDDEN.map(h=>'<li>'+esc(h)+'</li>').join('');
+function renderRoles(){
+ $('roles').innerHTML=ROLES.map(r=>'<button class="role" id="role-'+r[0]+'" aria-pressed="'+(r[0]===state.role)+'" style="--c:'+(COLORS[r[0]]||COLORS.prod)+'"><i></i>'+r[1]+'</button>').join('');
+ const qs=ROLES.find(r=>r[0]===state.role)[2];
+ $('qs').innerHTML=qs.map((q,i)=>'<button class="q" id="q-'+i+'" aria-pressed="'+(state.node===null&&i===state.q)+'">'+esc(q[0])+'</button>').join('');
+}
+const curQ=()=>ROLES.find(r=>r[0]===state.role)[2][state.q];
+function flagged(){return state.node?new Set():new Set(curQ()[4]||[])}
+function active(){
+ const g=state.g;
+ if(state.node){const s=new Set([state.node]);const ed=new Set();E.forEach(e=>{if((e[0]===state.node||e[1]===state.node)&&inG(e[0],g)&&inG(e[1],g)){ed.add(ek(e));s.add(e[0]);s.add(e[1])}});return{nodes:s,edges:ed}}
+ const q=curQ();const ed=new Set(q[1]);const s=new Set(q[6]?[q[6]]:[]);q[1].forEach(k=>{const [a,b]=k.split('>');s.add(a);s.add(b)});return{nodes:s,edges:ed}
+}
+const svg=$('svg'),fig=$('fig');
+const BH=52;
+const MARK='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--red)"/></marker></defs>';
+function box(k,x,y,on,F,BW,fs){fs=fs||14;
+ const n=N[k],sel=state.node===k,c=(n.bad||F.has(k))?'var(--red)':COLORS[n.d];
+ return '<g class="node" id="n-'+k+'" tabindex="0" role="button" aria-label="'+esc(n.type+': '+n.label)+'" opacity="'+(on?1:.6)+'"><rect x="'+(x-BW/2)+'" y="'+(y-BH/2)+'" width="'+BW+'" height="'+BH+'" rx="8" fill="var(--bg)" stroke="'+c+'" stroke-width="'+(sel?3:on?2:1)+'"'+(n.empty?' stroke-dasharray="6 4"':'')+'/>'+(n.empty?'':'<rect x="'+(x-BW/2)+'" y="'+(y-BH/2)+'" width="6" height="'+BH+'" rx="3" fill="'+c+'"/>')+'<text x="'+(x+3)+'" y="'+(y-5)+'" text-anchor="middle" font-size="'+(fs<14?11.5:13)+'" fill="var(--quiet)">'+esc(n.type)+'</text><text x="'+(x+3)+'" y="'+(y+14)+'" text-anchor="middle" font-size="'+fs+'" font-weight="600" fill="'+(n.empty?'var(--quiet)':'var(--ink)')+'">'+esc(n.label)+'</text></g>';
+}
+function arrow(d,bad,dash){return '<path d="'+d+'" fill="none" stroke="'+(bad?'var(--red)':'var(--ink)')+'" stroke-width="2"'+(dash?' stroke-dasharray="5 5"':'')+' marker-end="url(#'+(bad?'ahr':'ah')+')"/>'}
+function draw(){
+ const g=state.g;
+ fig.style.minWidth=GW[g]+'px';$('legend').style.minWidth=GW[g]+'px';
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
+ const A=active(),F=flagged();
+ const keys=Object.keys(N).filter(k=>inG(k,g));
+ let out=MARK,P,BW=g==='dev'?150:160,WD=()=>BW;
+ if(LANES[g]){
+  BW=(g==='make'||g==='dye')?140:160;
+  const nl=LANES[g].length,LY=LANES[g].map((t,i)=>H*(0.12+i*(0.78/(nl-1))));
+  const X=f=>20+BW/2+f*(W-40-BW);
+  P=k=>{const n=N[k],sp=n.spanAt&&n.spanAt[g];return [sp?(X(sp[0])+X(sp[1]))/2:X(n.at[g][1]),LY[n.at[g][0]]]};
+  WD=k=>{const sp=N[k].spanAt&&N[k].spanAt[g];return sp?X(sp[1])-X(sp[0])+BW:BW};
+  
+  E.forEach(e=>{
+   if(!A.edges.has(ek(e))||!inG(e[0],g)||!inG(e[1],g))return;
+   const [a,b]=revIn(g,e[2])?[e[1],e[0]]:[e[0],e[1]];
+   let [xa,ya]=P(a),[xb,yb]=P(b);const la=N[a].at[g][0],lb=N[b].at[g][0];let d;if(N[b].spanAt&&N[b].spanAt[g])xb=xa;if(N[a].spanAt&&N[a].spanAt[g])xa=xb;
+   if(la===lb){const rt=xb>xa,lo=Math.min(xa,xb),hi=Math.max(xa,xb);
+    if(keys.some(k=>N[k].at[g][0]===la&&k!==a&&k!==b&&P(k)[0]>lo&&P(k)[0]<hi)){const yy=ya+BH/2+16;d='M'+xa+' '+(ya+BH/2)+'V'+yy+'H'+xb+'V'+(yb+BH/2+2)}
+    else d='M'+(xa+(rt?BW/2:-BW/2))+' '+ya+'H'+(xb+(rt?-BW/2-2:BW/2+2))}
+   else{const dn=lb>la,y1=ya+(dn?BH/2:-BH/2),y2=yb+(dn?-BH/2-2:BH/2+2);
+    if(Math.abs(lb-la)>1){const lo=Math.min(xa,xb),hi=Math.max(xa,xb),blocked=keys.some(k=>N[k].at[g][0]===lb&&k!==b&&P(k)[0]>lo&&P(k)[0]<hi);
+     d=Math.abs(xa-xb)<1?'M'+xa+' '+y1+'V'+y2:blocked&&dn?'M'+xa+' '+y1+'V'+(yb+BH/2+14)+'H'+xb+'V'+(yb+BH/2+2):'M'+xa+' '+y1+'V'+(y2+(dn?-14:14))+'H'+xb+'V'+y2}
+    else{const m=(y1+y2)/2;d='M'+xa+' '+y1+'C'+xa+' '+m+' '+xb+' '+m+' '+xb+' '+y2}}
+   const bad=F.has(e[0])||F.has(e[1]);
+   out+=arrow(d,bad,false);
+  });
+ }else{
+  const COLS=g==='dev'?7:5,ROWS=g==='main'?6:5,mx=20,top=g==='main'?40:16,pc=(W-2*mx)/COLS,pr=(H-top-16)/ROWS;
+  const X=c=>mx+pc*(c+.5),Y=r=>top+pr*(r+.5);
+  P=k=>{const n=N[k];return [n.span?(X(n.span[0])+X(n.span[1]))/2:X(n.at[g][0]),Y(n.at[g][1])]};
+  WD=k=>{const n=N[k];return n.span?X(n.span[1])-X(n.span[0])+BW+20:n.dept?BW+20:BW};
+  const occ=(c,r)=>keys.some(k=>!N[k].span&&N[k].at[g][0]===c&&N[k].at[g][1]===r);
+  if(g==='main')['Design','Product and passport','Materials and makers','Certificates and tests','Marketing and press'].forEach((t,i)=>{out+='<text x="'+X(i)+'" y="22" text-anchor="middle" font-size="13" fill="var(--quiet)">'+t+'</text>'});
+  let gi=0;
+  E.forEach(e=>{
+   if(!A.edges.has(ek(e))||!inG(e[0],g)||!inG(e[1],g))return;
+   const [a,b]=revIn(g,e[2])?[e[1],e[0]]:[e[0],e[1]];
+   const na=N[a],nb=N[b],[ca,ra]=na.at[g],[cb,rb]=nb.at[g];const [xa,ya]=P(a),[xb,yb]=P(b);
+   const bad=!!(na.bad||nb.bad||F.has(a)||F.has(b));let d;
+   if(e[2]==='prov:wasAttributedTo'){
+    const tx=xa-BW/2-8;d='M'+(xa-BW/2)+' '+ya+'H'+tx+'V'+(yb+BH/2+2);
+   }else if(g==='main'&&(a==='style'||b==='style')&&N[a==='style'?b:a].at.main[0]===4){
+    const o=a==='style'?b:a,[xs,ys]=P('style'),[xo,yo]=P(o),ro=N[o].at.main[1];
+    const lane=(Y(0)+Y(1))/2,gx=(X(1)+X(2))/2;
+    d='M'+(xs+BW/2+(a==='style'?0:2))+' '+(ys-10)+'H'+gx+'V'+lane;
+    d+=ro===0?'H'+xo+'V'+(yo+BH/2+(a==='style'?2:0)):ro===1?'H'+xo+'V'+(yo-BH/2-(a==='style'?2:0)):'H'+(xo+BW/2+14)+'V'+yo+'H'+(xo+BW/2+(a==='style'?2:0));
+    out+='<path d="'+d+'" fill="none" stroke="var(--ink)" stroke-width="2" '+(a==='style'?'marker-end':'marker-start')+'="url(#ah)"/>';return;
+   }else if(ca===cb&&Math.abs(rb-ra)===1){
+    const dn=rb>ra;d='M'+xa+' '+(ya+(dn?BH/2:-BH/2))+'V'+(yb+(dn?-BH/2-2:BH/2+2));
+   }else if(ca===cb){
+    const gx=xa+BW/2+14;d='M'+(xa+BW/2)+' '+(ya-12)+'H'+gx+'V'+yb+'H'+(xb+BW/2+2);
+   }else if(ra===rb&&[...Array(Math.abs(cb-ca)-1)].every((_,i)=>!occ(Math.min(ca,cb)+i+1,ra))){
+    const rt=cb>ca;d='M'+(xa+(rt?BW/2:-BW/2))+' '+ya+'H'+(xb+(rt?-BW/2-2:BW/2+2));
+   }else if(Math.abs(cb-ca)===1||g==='main'){
+    const rt=cb>ca;const x1=xa+(rt?BW/2:-BW/2),x2=xb+(rt?-BW/2-2:BW/2+2);const k=(x2-x1)*.5,o=g==='dev'?12:0;
+    d='M'+x1+' '+(ya+o)+'C'+(x1+k)+' '+(ya+o)+' '+(x2-k)+' '+(yb+o)+' '+x2+' '+(yb+o);
+   }else{
+    if(ra===rb){const gy=Y(ra)-pr/2+12;d='M'+xa+' '+(ya-BH/2)+'V'+gy+'H'+xb+'V'+(yb-BH/2-2)}
+    else{const gy=Y(ra)+pr/2+(gi++%3)*8-8;d='M'+xa+' '+(ya+BH/2)+'V'+gy+'H'+xb+'V'+(yb+(rb>ra?-BH/2-2:BH/2+2))}
+   }
+   out+=arrow(d,bad,nb.empty);
+  });
+ }
+ keys.forEach(k=>{const [x,y]=P(k);out+=box(k,x,y,A.nodes.has(k),F,WD(k),g==='dev'?12:14)});
+ if(LANES[g]){const nl=LANES[g].length;LANES[g].forEach((t,i)=>{const y=H*(0.12+i*(0.78/(nl-1)))-BH/2-10;out+='<text x="20" y="'+y+'" font-size="13" fill="var(--quiet)" stroke="var(--bg)" stroke-width="5" paint-order="stroke">'+t+'</text>'})}
+ svg.innerHTML=out;
+ const T=LEG[g];
+ $('legend').innerHTML=Object.keys(T).map(k=>'<span><i style="--c:'+COLORS[k]+'"></i>'+T[k]+'</span>').join('')+(g==='main'?'<span><i style="--c:var(--red)"></i>Needs attention</span><span>Dashed box: optional or missing</span>':g==='dev'?'<span>Line up to a department: who owns the document (prov:wasAttributedTo)</span><span>Arrow between documents: what it was made from</span>':(g==='dye'?'<span><i style="--c:var(--red)"></i>Rejected</span><span>Arrows up to the mill or the dye house show the work each did and the cost it carries. Arrows down show what it sent, who reviewed it and who made the call. The line from the lab to the Fabric Lead means the lab tested on her behalf</span>':g==='custody'?'<span>Arrows follow this one skirt from the factory to its owner</span>':'<span>Arrows follow the work, from material to finished skirt</span>'));
+}
+// ---- serializations
+const CTX={dcterms:'http://purl.org/dc/terms/',schema:'https://schema.org/',gs1:'https://ref.gs1.org/voc/',prov:'http://www.w3.org/ns/prov#',wdt:'http://www.wikidata.org/prop/direct/',cc:'https://w3id.org/costumeCore/ontology/',lux:'https://jazmeenstyle.github.io/lgpp/terms#',rdfs:'http://www.w3.org/2000/01/rdf-schema#',skos:'http://www.w3.org/2004/02/skos/core#',xsd:'http://www.w3.org/2001/XMLSchema#',ex:'https://example.org/camila/'};
+const roleId=r=>'ex:role-'+r.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'');
+const QUAL={'prov:qualifiedAttribution':'prov:Attribution','prov:qualifiedAssociation':'prov:Association'};
+function triples(k){
+ // returns [{p, kind:'iri'|'lit'|'dt'|'qual'|'type', v, agent, role}]
+ const n=N[k],out=[];let id='ex:'+k;
+ n.f.forEach(([p,v])=>{
+  v=String(v);
+  if(p==='URI'){id=v;return}
+  if(p==='@type'){out.push({p:'a',kind:'type',v});return}
+  if(!/^[a-z0-9]+:/i.test(p))return;
+  if(v.startsWith('(blank)')||v.startsWith('Left blank'))return;
+  const q=v.match(/^@(\w+), role: (.+)$/);
+  if(QUAL[p]&&q){out.push({p,kind:'qual',agent:q[1],role:q[2]});return}
+  const r=v.match(/^@(\w+)$/);
+  if(r&&N[r[1]]){const t=N[r[1]].f.find(f=>f[0]==='URI'||f[0]==='schema:url');out.push({p,kind:'iri',v:t?t[1]:'ex:'+r[1]});return}
+  if(/^https:\/\//.test(v)){out.push({p,kind:'iri',v});return}
+  if(/^\d{4}-\d\d-\d\dT/.test(v)){out.push({p,kind:'dt',v});return}
+  out.push({p,kind:'lit',v});
+ });
+ if(n.f.some(f=>f[0]==='@type'&&/^prov:/.test(f[1]))&&!n.f.some(f=>f[0]==='rdfs:label'))out.push({p:'rdfs:label',kind:'lit',v:n.label});
+ return {id,t:out};
+}
+function jsonld(k){
+ const {id,t}=triples(k),o={'@context':CTX,'@id':id};
+ t.forEach(x=>{let key=x.p,val;
+  if(x.kind==='type'){key='@type';val=x.v}
+  else if(x.kind==='iri')val={'@id':x.v};
+  else if(x.kind==='dt')val={'@value':x.v,'@type':'xsd:dateTime'};
+  else if(x.kind==='qual')val={'@type':QUAL[x.p],'prov:agent':{'@id':'ex:'+x.agent},'prov:hadRole':{'@id':roleId(x.role),'rdfs:label':x.role}};
+  else val=x.v;
+  o[key]=o[key]===undefined?val:[].concat(o[key],val)});
+ return JSON.stringify(o,null,2);
+}
+let CODE='';
+const linkCode=c=>{CODE=c;return esc(c).replace(/https?:\/\/(?:(?!&gt;|&quot;|&lt;|&#39;)[^\s,])+/g,u=>{if(/[\/#]$/.test(u))return u;const t=u.length<=44?u.replace(/^https?:\/\/(www\.)?/,''):u.replace(/^https?:\/\/(www\.)?/,'').split('/')[0]+'/…';return '<a class="ext" href="'+u+'" target="_blank" rel="noopener" title="'+u+'">'+t+' ↗</a>'})};
+const tq=s=>'"'+String(s).replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+const ti=v=>/^https?:\/\//.test(v)?'<'+v+'>':v;
+function turtle(k){
+ const {id,t}=triples(k);
+ const used=new Set(['ex','xsd']);t.forEach(x=>{[x.p,x.v||''].forEach(s=>{const m=String(s).match(/^([a-z0-9]+):/i);if(m&&CTX[m[1]])used.add(m[1])});if(x.kind==='qual')used.add('prov')});
+ let s=[...used].map(p=>'@prefix '+p+': <'+CTX[p]+'> .').join('\n')+'\n\n'+ti(id);
+ s+=t.map(x=>{let o;
+  if(x.kind==='type'||x.kind==='iri')o=ti(x.v);
+  else if(x.kind==='dt')o=tq(x.v)+'^^xsd:dateTime';
+  else if(x.kind==='qual')o='[\n      a '+QUAL[x.p]+' ;\n      prov:agent ex:'+x.agent+' ;\n      prov:hadRole '+roleId(x.role)+'\n    ]';
+  else o=tq(x.v);
+  return '\n    '+x.p+' '+o}).join(' ;')+' .';
+ return s;
+}
+function provn(k){
+ const {id,t}=triples(k);
+ const typ=(t.find(x=>x.kind==='type')||{}).v||'';
+ const q=v=>/^https?:/.test(v)?'<'+v+'>':v;
+ const role=(p,agent)=>{const x=t.find(y=>y.kind==='qual'&&y.agent===agent&&((p==='prov:wasAssociatedWith'&&y.p==='prov:qualifiedAssociation')||(p==='prov:wasAttributedTo'&&y.p==='prov:qualifiedAttribution')));return x?', [prov:role="'+x.role+'"]':''};
+ const time=p=>{const x=t.find(y=>y.p===p);return x?x.v:'-'};
+ const attrs=[],rel=[];
+ if(typ&&!/^prov:(Activity|Entity)$/.test(typ))attrs.push("prov:type='"+typ+"'");
+ t.forEach(x=>{const o=x.kind==='iri'?q(x.v):'';
+  switch(x.p){
+   case 'a':case 'prov:startedAtTime':case 'prov:endedAtTime':case 'prov:generatedAtTime':case 'prov:invalidatedAtTime':case 'prov:qualifiedAssociation':case 'prov:qualifiedAttribution':return;
+   case 'prov:used':rel.push('used('+id+', '+o+', -)');return;
+   case 'prov:generated':rel.push('wasGeneratedBy('+o+', '+id+', -)');return;
+   case 'prov:wasGeneratedBy':rel.push('wasGeneratedBy('+id+', '+o+', '+time('prov:generatedAtTime')+')');return;
+   case 'prov:wasInformedBy':rel.push('wasInformedBy('+id+', '+o+')');return;
+   case 'prov:wasDerivedFrom':rel.push('wasDerivedFrom('+id+', '+o+')');return;
+   case 'prov:wasRevisionOf':rel.push('wasDerivedFrom('+id+', '+o+", [prov:type='prov:Revision'])");return;
+   case 'prov:wasInvalidatedBy':rel.push('wasInvalidatedBy('+id+', '+o+', '+time('prov:invalidatedAtTime')+')');return;
+   case 'prov:wasAssociatedWith':rel.push('wasAssociatedWith('+id+', '+o+', -'+role(x.p,o.replace('ex:',''))+')');return;
+   case 'prov:wasAttributedTo':rel.push('wasAttributedTo('+id+', '+o+role(x.p,o.replace('ex:',''))+')');return;
+   case 'prov:actedOnBehalfOf':rel.push('actedOnBehalfOf('+id+', '+(o||'"'+x.v+'"')+')');return;
+   case 'prov:atLocation':attrs.push('prov:location="'+(o||x.v)+'"');return;
+  }
+  if(x.kind==='lit'||x.kind==='dt')attrs.push(x.p+'="'+String(x.v).replace(/"/g,'\\"')+'"');
+  else if(x.kind==='iri')attrs.push(x.p+'="'+o+'"');
+ });
+ const A=attrs.length?', ['+attrs.join(', ')+']':'';
+ let head;
+ if(typ==='prov:Activity')head='activity('+id+', '+time('prov:startedAtTime')+', '+time('prov:endedAtTime')+A+')';
+ else if(/^prov:(Person|Organization|SoftwareAgent)$/.test(typ))head='agent('+id+A+')';
+ else head='entity('+id+A+')';
+ if(time('prov:generatedAtTime')!=='-'&&!t.some(y=>y.p==='prov:wasGeneratedBy'))rel.push('wasGeneratedBy('+id+', -, '+time('prov:generatedAtTime')+')');
+ const pre=new Set(['ex']);(head+' '+rel.join(' ')).replace(/\b([a-z0-9]+):[A-Za-z]/gi,(m,p)=>{if(CTX[p])pre.add(p)});
+ return 'document\n'+[...pre].map(p=>'  prefix '+p+' <'+CTX[p]+'>').join('\n')+'\n\n  '+head+'\n'+rel.map(r=>'  '+r).join('\n')+'\nendDocument';
+}
+function render(){
+ let a='';
+ const q=state.node?null:curQ();
+ const rec=state.node||(q[6]||q[1][0].split('>')[0]);
+ if(state.node){
+  const n=N[state.node];
+  a='<div class="card"><div class="kicker">Record selected</div><h2>'+esc(n.type)+': '+esc(n.label)+'</h2><div class="verdict'+(n.bad&&!n.about?' bad':'')+'"><b>'+(n.about?'What this is':n.bad?'Needs attention':n.empty?'Optional field left blank':'Connections shown')+'</b>'+esc(n.about||(n.bad?'Nothing on file backs this.':n.empty?'Optional properties can stay empty without breaking the record.':'The graph now shows every fact linked to this record.'))+'</div><button class="copy" id="back">Back to the question</button></div><div class="card"><div class="kicker">Facts linked to this record</div><ul class="triples">'+E.filter(e=>(e[0]===state.node||e[1]===state.node)&&inG(e[0],state.g)&&inG(e[1],state.g)).map(e=>'<li'+(N[e[1]].bad||N[e[0]].bad?' class="miss"':'')+'>'+esc(N[e[0]].label)+' <code>'+esc(e[2])+'</code> '+esc(N[e[1]].label)+'</li>').join('')+'</ul></div>';
+ }else{
+  const ro=ROLES.find(x=>x[0]===state.role);
+  a='<div class="card"><div class="kicker">'+esc(ro[1])+' asks</div><h2>'+esc(q[0])+'</h2><div class="verdict'+(q[3]?' bad':'')+'"><b>'+(q[3]?'Action needed':'Answer')+'</b>'+esc(q[2])+'</div></div><div class="card"><div class="kicker">Facts the graph followed</div><ul class="triples">'+(q[1].length?'':'<li>The answer comes from the dye house’s own record: open it beside the graph.</li>')+q[1].map(k=>{const [x,y]=k.split('>');const e=E.find(z=>ek(z)===k);const miss=q[3]&&(N[x].bad||N[y].bad||(q[4]||[]).includes(x)||(q[4]||[]).includes(y));return '<li'+(miss?' class="miss"':'')+'>'+esc(N[x].label)+' <code>'+esc(e[2])+'</code> '+esc(N[y].label)+'</li>'}).join('')+'</ul></div>';
+ }
+ const n=N[rec],T=LEG[state.g];
+ const code=state.fmt==='ttl'?turtle(rec):state.fmt==='provn'?provn(rec):jsonld(rec);const FN={ttl:'Turtle',jsonld:'JSON-LD',provn:'PROV-N'};
+ const r='<div class="card"><div class="kicker">'+esc(n.type)+(T[n.d]?' · '+esc(T[n.d]):'')+'</div><h2>'+esc(n.label)+'</h2><table class="fields"><tbody>'+n.f.map(([p,v,t])=>'<tr><td>'+lab(p)+'</td><td>'+nm(v,t)+'</td></tr>').join('')+'</tbody></table></div><div class="card"><div class="kicker">The same record, ready for an RDF system</div><div class="auds" role="group" aria-label="Choose a format" style="margin:8px 0 0"><button class="role" id="fmt-ttl" aria-pressed="'+(state.fmt==='ttl')+'" style="--c:var(--navy)"><i></i>Turtle</button><button class="role" id="fmt-jsonld" aria-pressed="'+(state.fmt==='jsonld')+'" style="--c:var(--navy)"><i></i>JSON-LD</button><button class="role" id="fmt-provn" aria-pressed="'+(state.fmt==='provn')+'" style="--c:var(--navy)"><i></i>PROV-N</button></div><pre id="pre">'+linkCode(code)+'</pre><p class="kicker" style="margin:6px 0 0">Long links are shortened on screen. Copy gives the full addresses.</p><button class="copy" id="copy">Copy '+FN[state.fmt]+'</button><p class="kicker" style="margin:10px 0 0">Select any box in the graph to open its record. <code>ex:</code> identifiers stand in for the house’s own URIs.</p></div>';
+ $('answer').innerHTML=a;$('record').innerHTML=r;
+}
+const SKIRT=(()=>{let dots='';for(let r=0;r<22;r++){const y=72+r*8.6,t=r/21,half=27+t*9,n=Math.round(3+t*13);for(let i=0;i<n;i++){const x=100-half+6+(i+(r%2)*.5)*((2*half-12)/n);if(x<100+half-5)dots+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(0.9+t*1.1).toFixed(2)+'" fill="#d9dde0" opacity="'+(0.35+t*0.6).toFixed(2)+'"/>'}}return '<svg viewBox="0 0 200 260" role="img" aria-label="Drawing of a floor-length beaded column skirt"><rect x="71" y="34" width="58" height="12" rx="3" fill="#3c4246"/><path d="M73 46 L127 46 L137 252 L63 252 Z" fill="#555c61"/><path d="M100 200 L100 252" stroke="#3c4246" stroke-width="1.2"/>'+dots+'</svg>'})();
+const PHOTO='<figure class="pimg" style="margin:0">'+SKIRT+'<img src="product.jpg" alt="Camila Embellished Tulle Maxiskirt in dark grey" onerror="this.remove()"></figure>';
+const TAKEBACK='<form class="tb" action="https://www.ralphlauren.com/findstores" method="get" target="_blank" rel="noopener"><input type="hidden" name="dwfrm_storelocator_distanceUnit" value="mi"><label class="tbf"><span>ZIP code</span><input name="dwfrm_storelocator_searchKey" inputmode="numeric" autocomplete="postal-code" pattern="[0-9]{5}" maxlength="5" required placeholder="10022"></label><label class="tbf"><span>Within</span><select name="dwfrm_storelocator_maxdistance"><option value="15">15 miles</option><option value="30" selected>30 miles</option><option value="100">100 miles</option><option value="300">300 miles</option></select></label><input type="hidden" name="dwfrm_storelocator_latitude" value=""><input type="hidden" name="dwfrm_storelocator_longitude" value=""><input type="hidden" name="countryCode" value=""><input type="hidden" name="postalCode" value=""><input type="hidden" name="usePlaceDetailsAddress" value="false"><input type="hidden" name="dwfrm_storelocator_findbysearchkey" value="Search"><input type="hidden" name="findByValue" value="KeySearch"><button class="go" type="submit">Find a boutique</button><small>Opens the Ralph Lauren store locator in a new tab, with a Book an Appointment button for each store.</small></form>';
+function renderPassport(){
+ $('auds').innerHTML=AUD.map(a=>'<button class="role" id="aud-'+a[0]+'" aria-pressed="'+(a[0]===state.aud)+'" style="--c:var(--prod)"><i></i>'+a[1]+'</button>').join('');
+ const vis=PF.filter(f=>f[2].split(' ').includes(state.aud));
+ const lb=AUD.find(a=>a[0]===state.aud)[1];
+ $('phone').innerHTML='<div class="ph"><small>Digital Product Passport · '+lb+' view</small><b>Camila Embellished Tulle Maxiskirt</b></div>'+PHOTO+vis.map(f=>'<div class="prow'+(f[3]?' warn':'')+'"><span>'+esc(f[0])+'</span><div>'+esc(f[1])+'</div>'+(f[0]==='Take-back'?TAKEBACK:'')+'</div>').join('')+'<div class="pfoot">'+(state.aud==='regulator'?'Restricted view: opened from the same QR code after an authorized login.':'Opened from the QR code on the care label.')+' Demo passport, not a Ralph Lauren system.</div>';
+ const cols=AUD.map(a=>'<th class="c'+(a[0]===state.aud?' cur':'')+'">'+a[1]+'</th>').join('');
+ $('pside').innerHTML='<h2 style="font-size:26px">'+lb+' view: '+vis.length+' of '+PF.length+' fields</h2><p class="kicker" style="font-size:15px;margin:8px 0 16px">'+esc(AUDNOTE[state.aud])+'</p><div class="scroll"><table class="cov" style="min-width:420px"><thead><tr><th>Passport field</th>'+cols+'</tr></thead><tbody>'+PF.map(f=>'<tr><td>'+esc(f[0])+'</td>'+AUD.map(a=>'<td class="y'+(a[0]===state.aud?' cur':'')+'">'+(f[2].split(' ').includes(a[0])?'✓':'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+const INTRO='A concept for how one luxury fashion house could keep every fact about a garment in one connected record, and show each reader the part they need. The example is the Ralph Lauren Collection Camila Embellished Tulle Maxiskirt.';
+function update(){
+ ['overview','house','passport'].forEach(v=>{$('view-'+v).setAttribute('aria-pressed',state.view===v);$(v).hidden=state.view!==v});
+ $('ideas').hidden=state.view!=='overview';
+ $('intro').textContent=state.view==='overview'?INTRO:'';$('intro').hidden=state.view!=='overview';
+ $('housectl').hidden=state.view!=='house';
+ if(state.view==='house'){if(!state.node)state.g=curQ()[5]||'main';renderRoles();draw();render()}else if(state.view==='passport')renderPassport();
+}
+document.addEventListener('click',ev=>{
+ const t=ev.target.closest('button,.node');if(!t||!t.id)return;
+ if(t.id.startsWith('view-')){state.view=t.id.slice(5);update();return}
+ if(t.id.startsWith('go-')){state.view=t.id.slice(3);update();window.scrollTo(0,0);return}
+ if(t.id.startsWith('aud-')){state.aud=t.id.slice(4);update();return}
+ if(t.id.startsWith('fmt-')){state.fmt=t.id.slice(4);render();return}
+ if(t.id.startsWith('role-')){state.role=t.id.slice(5);state.q=0;state.node=null;update()}
+ else if(t.id.startsWith('q-')){state.q=+t.id.slice(2);state.node=null;update()}
+ else if(t.id.startsWith('n-')){state.node=t.id.slice(2);update()}
+ else if(t.id==='back'){state.node=null;update()}
+ else if(t.id==='copy'){try{navigator.clipboard.writeText(CODE).then(()=>{t.textContent='Copied'},()=>{t.textContent='Select the text above to copy'})}catch(e){t.textContent='Select the text above to copy'}}
+});
+document.addEventListener('keydown',ev=>{const t=ev.target.closest&&ev.target.closest('.node');if(t&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();state.node=t.id.slice(2);update()}});
+const ro=new ResizeObserver(draw);ro.observe(fig);
+update();
+}
+</script>
+</body>
+</html>
